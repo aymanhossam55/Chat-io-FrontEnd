@@ -9,20 +9,43 @@ export class ApiError extends Error {
 
 export async function apiRequest(path, options = {}) {
   const { headers, body, ...rest } = options;
+  const maxRetries = [502, 503, 504].includes(options.expectedStatus) ? 2 : 2;
   let response;
+  let lastNetworkError = null;
 
-  try {
-    response = await fetch(path, {
-      ...rest,
-      credentials: "include",
-      headers: {
-        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-        ...headers
-      },
-      ...(body !== undefined ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {})
-    });
-  } catch {
-    throw new ApiError("Unable to connect to the server. Check your internet connection.", 0);
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20_000);
+    try {
+      response = await fetch(path, {
+        ...rest,
+        credentials: "include",
+        signal: controller.signal,
+        headers: {
+          ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+          ...headers
+        },
+        ...(body !== undefined ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {})
+      });
+      if (![502, 503, 504].includes(response.status) || attempt === maxRetries) break;
+      await new Promise((resolve) => setTimeout(resolve, 600 * (attempt + 1)));
+    } catch (error) {
+      lastNetworkError = error;
+      if (error.name === "AbortError") {
+        throw new ApiError("The server took too long to respond. Please try again.", 504);
+      }
+      if (attempt === maxRetries) break;
+      await new Promise((resolve) => setTimeout(resolve, 600 * (attempt + 1)));
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  if (!response) {
+    throw new ApiError(
+      lastNetworkError ? "Unable to connect to the server. Check your internet connection." : "Server unavailable. Please try again.",
+      503
+    );
   }
 
   const text = await response.text();
