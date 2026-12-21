@@ -13,11 +13,14 @@ const intialState = {
 export default function ForgotPassword() {
   const navigate = useNavigate();
   const [formDate, setFormData] = useState(intialState);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const handleChange = (e) => {
     setFormData({ ...formDate, [e.target.name]: e.target.value });
   };
   const handleOnSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
     try {
       const response = await fetch("/api/user/forgot-password", {
         method: "POST",
@@ -28,13 +31,15 @@ export default function ForgotPassword() {
       });
       const data = await response.json();
       if (!response.ok) {
-        toast.error(data.message || data.errors[0].msg);
+        toast.error(data.message || data.errors?.[0]?.msg || "Failed to reset password");
       } else {
         toast.success(data.message);
         navigate(siteMap.login.path);
       }
     } catch (error) {
-      toast.error(error.message);
+      toast.error(error.message || "Failed to reset password");
+    } finally {
+      setIsSubmitting(false);
     }
   };
   return (
@@ -93,11 +98,13 @@ export default function ForgotPassword() {
               type="text"
               className="input input-bordered w-full"
               name="username"
+              required
+              disabled={isSubmitting}
               onChange={handleChange}
             />
           </label>
-          <button type="submit" className="btn btn-primary w-full capitalize">
-            Reset Your Password
+          <button type="submit" className="btn btn-primary w-full capitalize" disabled={isSubmitting}>
+            {isSubmitting ? "Sending reset email..." : "Reset Your Password"}
           </button>
         </form>
         </div>
