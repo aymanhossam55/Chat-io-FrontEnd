@@ -11,7 +11,6 @@ import AddUserToChat from "../../components/chat/AddUserToChat";
 import socket from "../../utils/Socket";
 
 const PrivateChat = () => {
-  const isDark = useSelector((state) => state.theme.darkMode);
   const { userInfo } = useSelector((state) => state.user);
   const dispatch = useDispatch();
   const { privateChats, loading } = useSelector((state) => state.chat);
@@ -78,7 +77,7 @@ const PrivateChat = () => {
                     selectedChat && selectedChat._id === chat._id
                       ? "chat-list-item-active"
                       : ""
-                  } ${isDark ? "bg-black text-white" : "bg-white text-black"}`}
+                  } bg-base-200 text-base-content hover:bg-base-300/60`}
                 >
                   <div
                     className="flex items-center gap-3 w-full"

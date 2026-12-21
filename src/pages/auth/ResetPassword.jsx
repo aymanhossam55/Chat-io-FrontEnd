@@ -6,7 +6,7 @@ import { toast } from "react-toastify";
 import { FaRegEyeSlash } from "react-icons/fa";
 import siteMap from "../../sitemap";
 import Logo from "../../components/common/Logo";
-import { apiRequest, ApiError } from "../../utils/api";
+import { apiRequest, ApiError, getFieldErrors } from "../../utils/api";
 import { passwordSchema } from "../../utils/validation";
 
 const intialState = {
@@ -54,7 +54,14 @@ export default function ResetPassword() {
       toast.success(data.message || "Password reset successful");
       navigate(siteMap.login.path);
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Password reset failed");
+      const fieldErrors = getFieldErrors(error);
+      if (fieldErrors.password) setFormError(fieldErrors.password);
+      if (error instanceof ApiError) {
+        if ([502, 503, 504].includes(error.status)) toast.error("Server unavailable. Please try again");
+        else if (error.status === 429) toast.error("Too many requests. Please wait and try again");
+        else if (error.status === 400) setFormError(error.message || "Reset link is invalid or expired");
+        else if (error.status !== 400) toast.error(error.message || "Password reset failed");
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -97,7 +104,7 @@ export default function ResetPassword() {
             set new password
           </h1>
           <p className="text-xs capitalize">
-            Your previous password has been rested. Please set a new password
+            Your previous password has been reset. Please set a new password
             for your account.
           </p>
         </div>
@@ -116,6 +123,9 @@ export default function ResetPassword() {
                 type={passwordViability ? "text" : "password"}
                 className="input input-bordered w-full"
                 name="password"
+                required
+                minLength={8}
+                value={formData.password}
                 onChange={handleChange}
               />
               <span
@@ -136,6 +146,9 @@ export default function ResetPassword() {
                 type={confirmPasswordViability ? "text" : "password"}
                 className="input input-bordered w-full"
                 name="confirmPassword"
+                required
+                minLength={8}
+                value={formData.confirmPassword}
                 onChange={handleChange}
               />
               <span

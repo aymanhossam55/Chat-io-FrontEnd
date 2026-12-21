@@ -31,8 +31,8 @@ const Notification = () => {
         >
           Clear All
         </button>
-        {loading && <p className="text-center text-gray-500">Loading...</p>}
-        {error && <p className="text-center text-red-500">{error}</p>}
+        {loading && <p className="text-center text-muted">Loading...</p>}
+        {error && <p className="text-center text-error">{error}</p>}
         <div className="space-y-4">
           {notifications.length > 0 ? (
             notifications.map((notification) => (
@@ -48,15 +48,15 @@ const Notification = () => {
                 />
                 {/* Display Name and Message */}
                 <div className="flex-1">
-                  <p className="text-lg font-semibold text-base-300">
+                  <p className="text-lg font-semibold text-base-content">
                     {notification.sender?.username || "Unknown Sender"}
                   </p>
-                  <p className="text-sm text-accent">
+                  <p className="text-sm text-muted">
                     {notification.message?.content || "No message content available"}
                   </p>
                 </div>
                 {/* Display Time */}
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-muted">
                   {notification.createdAt
                     ? new Date(notification.createdAt).toLocaleString()
                     : "Unknown time"}
@@ -64,7 +64,7 @@ const Notification = () => {
               </div>
             ))
           ) : (
-            <p className="text-center text-gray-500">No notifications found.</p>
+            <p className="text-center text-muted">No notifications found.</p>
           )}
         </div>
       </div>

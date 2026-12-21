@@ -6,8 +6,7 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import siteMap from "../../sitemap";
 import Logo from "../../components/common/Logo";
-import { apiRequest, ApiError } from "../../utils/api";
-import { emailSchema } from "../../utils/validation";
+import { apiRequest, ApiError, getFieldErrors, getAuthErrorMessage } from "../../utils/api";
 
 const Login = () => {
   const dispatch = useDispatch();
@@ -21,9 +20,10 @@ const Login = () => {
     e.preventDefault();
     if (isSubmitting) return;
     const nextErrors = {};
-    const emailValidation = emailSchema.validate(email.trim());
-    if (emailValidation.error) nextErrors.email = "Enter a valid email address";
+    if (!email.trim()) nextErrors.email = "Email, username, or phone is required";
     if (!password) nextErrors.password = "Password is required";
+    else if (password.length < 8) nextErrors.password = "Password must be at least 8 characters";
+    else if (password.length > 128) nextErrors.password = "Password is too long";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
@@ -37,10 +37,15 @@ const Login = () => {
       toast.success("Welcome back");
       navigate(siteMap.home.path, { replace: true });
     } catch (error) {
-      const message = error instanceof ApiError ? error.message : "Login failed";
-      toast.error(message);
-      if (message === "Verify your email") {
-        navigate(siteMap.verify.path, { replace: true });
+      const nextErrors = getFieldErrors(error);
+      if (error instanceof ApiError && error.status === 401) nextErrors.password = "Incorrect credentials";
+      if (error instanceof ApiError && error.status === 403) nextErrors.email = "Please verify your email first";
+      setErrors((current) => ({ ...current, ...nextErrors }));
+      const message = getAuthErrorMessage(error instanceof ApiError ? error : new ApiError("Login failed"));
+      if (error instanceof ApiError && error.status === 403) {
+        toast.info("Please verify your email first");
+      } else if (message) {
+        toast.error(message);
       }
     } finally {
       setIsSubmitting(false);
@@ -80,11 +85,11 @@ const Login = () => {
 
         <form onSubmit={handleLogin}>
         <div className="mb-5">
-          <label className="block text-sm mb-2 font-semibold text-neutral">
+          <label className="block text-sm mb-2 font-semibold text-muted">
             Email or Username or Phone
           </label>
           <input
-            type="email"
+            type="text"
             placeholder="example@gmail.com or 0123456789 or username"
             className="input input-bordered h-12 w-full"
             value={email}
@@ -95,7 +100,7 @@ const Login = () => {
         </div>
 
         <div className="mb-5">
-          <label className="block text-sm mb-2 font-semibold text-neutral">
+          <label className="block text-sm mb-2 font-semibold text-muted">
             Password
           </label>
           <input
@@ -104,6 +109,8 @@ const Login = () => {
             className="input input-bordered h-12 w-full"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={8}
             disabled={isSubmitting}
           />
           {errors.password && <p className="mt-1 text-sm text-error">{errors.password}</p>}

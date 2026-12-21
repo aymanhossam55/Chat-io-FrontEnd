@@ -48,3 +48,27 @@ export async function apiRequest(path, options = {}) {
 
   return data;
 }
+
+export function getFieldErrors(error) {
+  const result = {};
+  if (!error?.errors) return result;
+
+  for (const item of error.errors) {
+    const field = item.field || item.path || item.param;
+    if (!field) continue;
+    const message = item.msg || item.message;
+    if (message) result[field] = message;
+  }
+
+  return result;
+}
+
+export function getAuthErrorMessage(error) {
+  if (error.status === 401) return "Incorrect credentials";
+  if (error.status === 403) return "Please verify your email first";
+  if (error.status === 409) return "An account with this email, username, or phone already exists";
+  if (error.status === 429) return "Too many requests. Please wait and try again";
+  if ([502, 503, 504].includes(error.status)) return "Server unavailable. Please try again";
+  if (error.status === 400) return null;
+  return error.message || "Something went wrong";
+}

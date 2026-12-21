@@ -58,8 +58,7 @@ const ThemeToggler = () => {
             className={`fixed inset-0 flex items-center justify-center z-50`}
           >
             <div
-              className={`modal-box p-6 rounded-lg shadow-lg ${isDarkMode ? "bg-gray-800 text-white" : "bg-white text-black"
-                }`}
+              className="modal-box p-6 rounded-lg shadow-lg bg-base-100 text-base-content"
             >
               <h3 className="font-bold text-lg">Theme Settings</h3>
               <p className="py-4">Choose your theme preference:</p>

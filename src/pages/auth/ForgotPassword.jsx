@@ -1,11 +1,11 @@
 import { useState } from "react";
 import leftImg from "../../assets/forgot-password.png";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { IoIosArrowBack } from "react-icons/io";
 import { toast } from "react-toastify";
 import siteMap from "../../sitemap";
 import Logo from "../../components/common/Logo";
-import { apiRequest, ApiError } from "../../utils/api";
+import { apiRequest, ApiError, getFieldErrors } from "../../utils/api";
 import { emailSchema } from "../../utils/validation";
 
 const intialState = {
@@ -13,7 +13,6 @@ const intialState = {
 };
 
 export default function ForgotPassword() {
-  const navigate = useNavigate();
   const [formDate, setFormData] = useState(intialState);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -31,14 +30,22 @@ export default function ForgotPassword() {
     setError("");
     setIsSubmitting(true);
     try {
-      const data = await apiRequest("/api/user/forgot-password", {
+      await apiRequest("/api/user/forgot-password", {
         method: "POST",
         body: { username: formDate.username.trim() }
       });
-      toast.success(data.message || "Password reset email sent");
-      navigate(siteMap.login.path);
+      toast.success("If an account exists for this email, a reset link has been sent");
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Failed to reset password");
+      if (error instanceof ApiError && [429, 502, 503, 504].includes(error.status)) {
+        toast.error(error.status === 429 ? "Too many requests. Please wait and try again" : "Server unavailable. Please try again");
+      } else if (error instanceof ApiError && error.status === 400) {
+        const fieldErrors = getFieldErrors(error);
+        setError(fieldErrors.email || fieldErrors.username || error.message || "Enter a valid email address");
+      } else if (error instanceof ApiError && error.status === 404) {
+        toast.success("If an account exists for this email, a reset link has been sent");
+      } else {
+        toast.error("Unable to process your request. Please try again");
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -96,9 +103,10 @@ export default function ForgotPassword() {
             <span className="text-xl">Email</span>
             <input
               placeholder="example@gmail.com"
-              type="text"
+              type="email"
               className="input input-bordered w-full"
               name="username"
+              value={formDate.username}
               required
               disabled={isSubmitting}
               onChange={handleChange}

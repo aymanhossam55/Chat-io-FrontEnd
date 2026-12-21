@@ -11,6 +11,9 @@
   --accent: #9ca3af;
   --neutral: #747474;
   --base-100: #E6E6E6;
+  --base-200: #F4F7FA;
+  --base-300: #CDD5DD;
+  --base-content: #172033;
   --info: #19647E;
   --success: #22c55e;
   --warning: #F2AF29;
@@ -23,6 +26,9 @@
   --accent: #6B7280;
   --neutral: #3D3D3D;
   --base-100: #1E1E1E;
+  --base-200: #262626;
+  --base-300: #3A3A3A;
+  --base-content: #F4F7FB;
   --info: #1E748E;
   --success: #16A34A;
   --warning: #D99122;
@@ -50,6 +56,49 @@ body {
   background: var(--base-100);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  color: var(--base-content);
+}
+
+:root[data-theme='dark'] .surface-card,
+:root[data-theme='dark'] .auth-card,
+:root[data-theme='dark'] .modal-box {
+  background: #262626;
+  border-color: #454545;
+  color: #F4F7FB;
+}
+
+:root[data-theme='light'] .surface-card,
+:root[data-theme='light'] .auth-card,
+:root[data-theme='light'] .modal-box {
+  background: #FFFFFF;
+  color: #172033;
+}
+
+:root[data-theme='dark'] .input,
+:root[data-theme='dark'] .textarea,
+:root[data-theme='dark'] .select {
+  color: #F4F7FB;
+  background-color: #262626;
+  border-color: #4A4A4A;
+}
+
+:root[data-theme='dark'] .input::placeholder,
+:root[data-theme='dark'] .textarea::placeholder {
+  color: #A7AFBA;
+  opacity: 1;
+}
+
+.text-muted {
+  color: color-mix(in srgb, var(--base-content) 68%, transparent);
+}
+
+.focus-ring:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  outline-offset: 2px;
 }
 
 button,
@@ -183,5 +232,16 @@ a {
 
   .modal-box {
     width: calc(100% - 1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import siteMap from "./../../sitemap";
 import Logo from "./../../components/common/Logo";
-import { apiRequest, ApiError } from "../../utils/api";
+import { apiRequest, ApiError, getFieldErrors } from "../../utils/api";
 import { validateWithSchema, verificationSchema } from "../../utils/validation";
 
 const VerifyEmail = () => {
@@ -12,15 +12,21 @@ const VerifyEmail = () => {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const handleVerify = async () => {
     if (isSubmitting) return;
     const validation = validateWithSchema(verificationSchema, {
-      email,
+      email: email.trim(),
       verificationCode: code.trim()
     });
     if (validation.errors.length) {
-      validation.errors.forEach((message) => toast.error(message));
+      const nextErrors = {};
+      validation.errors.forEach((message) => {
+        if (message.toLowerCase().includes("email")) nextErrors.email = message;
+        else nextErrors.verificationCode = message;
+      });
+      setErrors(nextErrors);
       return;
     }
     setIsSubmitting(true);
@@ -32,7 +38,19 @@ const VerifyEmail = () => {
       toast.success(data.message || "Email verified successfully");
       navigate(siteMap.login.path);
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Verification failed");
+      const fieldErrors = getFieldErrors(error);
+      if (!fieldErrors.email && /email/i.test(message)) fieldErrors.email = message;
+      if (!fieldErrors.verificationCode && /expired|invalid|already/i.test(message)) fieldErrors.verificationCode = message;
+      setErrors(fieldErrors);
+      const message = error instanceof ApiError ? error.message : "";
+      if (error instanceof ApiError) {
+        if (/expired/i.test(message)) toast.error("Verification code has expired");
+        else if (/invalid/i.test(message)) toast.error("Invalid verification code");
+        else if (/already/i.test(message)) toast.error("Email is already verified");
+        else if (error.status === 429) toast.error("Too many requests. Please wait and try again");
+        else if ([502, 503, 504].includes(error.status)) toast.error("Server unavailable. Please try again");
+        else if (error.status !== 400) toast.error(message || "Verification failed");
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -55,12 +73,14 @@ const VerifyEmail = () => {
           <p className="text-sm mb-4 lg:mb-6">Enter the authentication code sent to your email.</p>
 
           <div className="mb-5">
-            <label className="block text-sm mb-2 font-semibold text-neutral">Enter Your Email</label>
-            <input type="text" placeholder="Enter the Email" className="input input-bordered w-full" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <label className="block text-sm mb-2 font-semibold text-muted">Enter Your Email</label>
+            <input type="email" required placeholder="Enter the Email" className="input input-bordered w-full" value={email} onChange={(e) => setEmail(e.target.value)} disabled={isSubmitting} />
+            {errors.email && <p className="mt-1 text-sm text-error">{errors.email}</p>}
           </div>
           <div className="mb-5">
-            <label className="block text-sm mb-2 font-semibold text-neutral">Enter Code</label>
-            <input type="text" placeholder="Enter the code" className="input input-bordered w-full" value={code} onChange={(e) => setCode(e.target.value)} />
+            <label className="block text-sm mb-2 font-semibold text-muted">Enter Code</label>
+            <input type="text" required minLength={6} maxLength={6} placeholder="Enter the code" className="input input-bordered w-full" value={code} onChange={(e) => setCode(e.target.value)} disabled={isSubmitting} />
+            {(errors.verificationCode || errors.code) && <p className="mt-1 text-sm text-error">{errors.verificationCode || errors.code}</p>}
           </div>
           <button onClick={handleVerify} disabled={isSubmitting} className="btn btn-primary w-full h-12 text-lg mb-4">
             {isSubmitting ? "Verifying..." : "Verify"}

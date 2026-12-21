@@ -16,7 +16,7 @@ const Message = ({ msg }) => {
           />
         </div>
       </div>
-      <div className="chat-header text-sm text-gray-600">
+      <div className="chat-header text-sm text-muted">
         {msg.sender.username}
         <time className="text-xs opacity-50 ml-2">
           {new Date(msg.updatedAt).toGMTString()}

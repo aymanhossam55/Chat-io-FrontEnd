@@ -8,7 +8,6 @@ import groupImg from "../../assets/groupChats.jpg";
 import AddUserToGroupChat from "./../../components/chat/AddUserToGroupChat";
 
 const GroupChat = () => {
-  const isDark = useSelector((state) => state.theme.darkMode);
   const dispatch = useDispatch();
   const { groupChats, loading } = useSelector((state) => state.chat);
   const [selectedChat, setSelectedChat] = useState();
@@ -62,7 +61,7 @@ const GroupChat = () => {
                 selectedChat && selectedChat._id === chat._id
                   ? "chat-list-item-active"
                   : ""
-              } ${isDark ? "bg-black text-white" : "bg-white text-black"}`}
+              } bg-base-200 text-base-content hover:bg-base-300/60`}
             >
               <div
                 className="flex items-center gap-3 w-full"

@@ -43,7 +43,7 @@ const FAQs = () => {
       {/* FAQ Section */}
       <div className="w-full lg:w-1/2 p-4 sm:p-6 lg:p-8">
         <h2 className="text-2xl font-bold mb-4">FAQs</h2>
-        <div className="space-y-4 text-neutral">
+        <div className="space-y-4 text-base-content">
           {faqs.map((faq, index) => (
             <div
               key={index}
@@ -59,7 +59,7 @@ const FAQs = () => {
                 )}
               </div>
               {activeIndex === index && (
-                <p className="mt-4 text-base text-accent">{faq.answer}</p>
+                <p className="mt-4 text-base text-muted">{faq.answer}</p>
               )}
             </div>
           ))}

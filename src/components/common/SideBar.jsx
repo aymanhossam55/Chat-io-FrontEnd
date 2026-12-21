@@ -51,7 +51,7 @@ export default function SideBar({ children }) {
           <IoArrowRedoCircleOutline fontSize={24} />
         </label>
         {children}
-        <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-base-300 bg-base-100 px-2 py-2 lg:hidden">
+        <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-base-300 bg-base-100 pb-[calc(.5rem+env(safe-area-inset-bottom))] px-2 pt-2 text-base-content lg:hidden">
           {[
             [siteMap.chats.path, <TiMessageTyping key="chats" />, "Chats"],
             [siteMap.groups.path, <HiOutlineUserGroup key="groups" />, "Groups"],
@@ -91,8 +91,8 @@ export default function SideBar({ children }) {
                 <Link
                   className={`${
                     location.pathname === siteMap.chats.path &&
-                    "text-primary bg-white"
-                  } hover:text-primary hover:bg-white h-fit flex flex-col items-center p-2 rounded-lg`}
+                    "text-primary bg-base-100"
+                  } hover:text-primary hover:bg-base-100 h-fit flex flex-col items-center p-2 rounded-lg`}
                   to={siteMap.chats.path}
                 >
                   <TiMessageTyping fontSize={24} />
@@ -103,8 +103,8 @@ export default function SideBar({ children }) {
                 <Link
                   className={`${
                     location.pathname === siteMap.notifications.path &&
-                    "text-primary bg-white"
-                  } hover:text-primary hover:bg-white h-fit flex flex-col items-center p-2 rounded-lg`}
+                    "text-primary bg-base-100"
+                  } hover:text-primary hover:bg-base-100 h-fit flex flex-col items-center p-2 rounded-lg`}
                   to={siteMap.notifications.path}
                 >
                   <div className="relative">
@@ -120,8 +120,8 @@ export default function SideBar({ children }) {
                 <Link
                   className={`${
                     location.pathname === siteMap.userInfo.path &&
-                    "text-primary bg-white"
-                  } hover:text-primary hover:bg-white h-fit flex flex-col items-center p-2 rounded-lg`}
+                    "text-primary bg-base-100"
+                  } hover:text-primary hover:bg-base-100 h-fit flex flex-col items-center p-2 rounded-lg`}
                   to={siteMap.userInfo.path}
                 >
                   <LuUser2 fontSize={24} />
@@ -132,8 +132,8 @@ export default function SideBar({ children }) {
                 <Link
                   className={`${
                     location.pathname === siteMap.groups.path &&
-                    "text-primary bg-white"
-                  } hover:text-primary hover:bg-white h-fit flex flex-col items-center p-2 rounded-lg`}
+                    "text-primary bg-base-100"
+                  } hover:text-primary hover:bg-base-100 h-fit flex flex-col items-center p-2 rounded-lg`}
                   to={siteMap.groups.path}
                 >
                   <HiOutlineUserGroup fontSize={24} />
@@ -148,8 +148,8 @@ export default function SideBar({ children }) {
                 <Link
                   className={`${
                     location.pathname === siteMap.settings.path &&
-                    "text-primary bg-white"
-                  } hover:text-primary hover:bg-white h-fit flex flex-col items-center p-2 rounded-lg`}
+                    "text-primary bg-base-100"
+                  } hover:text-primary hover:bg-base-100 h-fit flex flex-col items-center p-2 rounded-lg`}
                   to={siteMap.settings.path}
                 >
                   <GoGear fontSize={24} />
@@ -172,8 +172,8 @@ export default function SideBar({ children }) {
                 <Link
                   className={`${
                     location.pathname === siteMap.FAQs.path &&
-                    "text-primary bg-white"
-                  } hover:text-primary hover:bg-white h-fit flex flex-col items-center p-2 rounded-lg`}
+                    "text-primary bg-base-100"
+                  } hover:text-primary hover:bg-base-100 h-fit flex flex-col items-center p-2 rounded-lg`}
                   to={siteMap.FAQs.path}
                 >
                   <FaQuestionCircle fontSize={24} />

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import siteMap from "../../sitemap";
 import Logo from "../../components/common/Logo";
-import { apiRequest, ApiError } from "../../utils/api";
+import { apiRequest, ApiError, getFieldErrors, getAuthErrorMessage } from "../../utils/api";
 import { registerSchema, validateWithSchema } from "../../utils/validation";
 
 const Register = () => {
@@ -16,21 +16,32 @@ const Register = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const handleRegister = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
     const form = {
-      name: fullName,
-      username: userName,
-      email,
-      phone,
+      name: fullName.trim(),
+      username: userName.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
       password,
       confirmPassword
     };
     const validation = validateWithSchema(registerSchema, form);
     if (validation.errors.length) {
-      validation.errors.forEach((message) => toast.error(message));
+      const nextErrors = {};
+      validation.errors.forEach((message) => {
+        const lower = message.toLowerCase();
+        if (lower.includes("name")) nextErrors.name = message;
+        if (lower.includes("username")) nextErrors.username = message;
+        if (lower.includes("email")) nextErrors.email = message;
+        if (lower.includes("phone")) nextErrors.phone = message;
+        if (lower.includes("password") || lower.includes("pattern")) nextErrors.password = message;
+        if (lower.includes("match")) nextErrors.confirmPassword = message;
+      });
+      setErrors(nextErrors);
       return;
     }
 
@@ -43,7 +54,10 @@ const Register = () => {
       toast.success(data.message || "Registration successful");
       navigate(siteMap.verify.path, { replace: true });
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Registration failed");
+      const fieldErrors = getFieldErrors(error);
+      setErrors(fieldErrors);
+      const message = getAuthErrorMessage(error instanceof ApiError ? error : new ApiError("Registration failed"));
+      if (message) toast.error(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -85,7 +99,7 @@ const Register = () => {
         <form onSubmit={handleRegister}>
           <div className="flex flex-col lg:flex-row space-y-4 lg:space-y-0 lg:space-x-4 mb-5">
             <div className="flex flex-col w-full">
-              <label className="block text-sm mb-2 font-semibold text-neutral">
+              <label className="block text-sm mb-2 font-semibold text-muted">
                 Full Name
               </label>
               <input
@@ -94,11 +108,13 @@ const Register = () => {
                 className="input input-bordered w-full"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
+                required
               />
+              {errors.name && <p className="mt-1 text-sm text-error">{errors.name}</p>}
             </div>
 
             <div className="flex flex-col w-full">
-              <label className="block text-sm mb-2 font-semibold text-neutral">
+              <label className="block text-sm mb-2 font-semibold text-muted">
                 UserName
               </label>
               <input
@@ -107,13 +123,15 @@ const Register = () => {
                 className="input input-bordered w-full"
                 value={userName}
                 onChange={(e) => setUserName(e.target.value)}
+                required
               />
+              {errors.username && <p className="mt-1 text-sm text-error">{errors.username}</p>}
             </div>
           </div>
 
           <div className="flex flex-col lg:flex-row space-y-4 lg:space-y-0 lg:space-x-4 mb-5">
             <div className="flex flex-col w-full">
-              <label className="block text-sm mb-2 font-semibold text-neutral">
+              <label className="block text-sm mb-2 font-semibold text-muted">
                 Email
               </label>
               <input
@@ -122,10 +140,12 @@ const Register = () => {
                 className="input input-bordered w-full"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                required
               />
+              {errors.email && <p className="mt-1 text-sm text-error">{errors.email}</p>}
             </div>
             <div className="flex flex-col w-full">
-              <label className="block text-sm mb-2 font-semibold text-neutral">
+              <label className="block text-sm mb-2 font-semibold text-muted">
                 Phone Number
               </label>
               <input
@@ -134,12 +154,14 @@ const Register = () => {
                 className="input input-bordered w-full"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                required
               />
+              {errors.phone && <p className="mt-1 text-sm text-error">{errors.phone}</p>}
             </div>
           </div>
 
           <div className="mb-4">
-            <label className="block text-sm mb-2 font-semibold text-neutral">
+            <label className="block text-sm mb-2 font-semibold text-muted">
               Password
             </label>
             <input
@@ -148,11 +170,14 @@ const Register = () => {
               className="input input-bordered w-full"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={8}
             />
+            {errors.password && <p className="mt-1 text-sm text-error">{errors.password}</p>}
           </div>
 
           <div className="mb-4">
-            <label className="block text-sm mb-2 font-semibold text-neutral">
+            <label className="block text-sm mb-2 font-semibold text-muted">
               Confirm Password
             </label>
             <input
@@ -161,7 +186,10 @@ const Register = () => {
               className="input input-bordered w-full"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              minLength={8}
             />
+            {errors.confirmPassword && <p className="mt-1 text-sm text-error">{errors.confirmPassword}</p>}
           </div>
 
           <label className="flex items-center mb-4 mt-6">
