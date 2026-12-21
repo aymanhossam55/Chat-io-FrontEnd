@@ -2,25 +2,18 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import defaultAvatar from "../../assets/defaultProfile.jpg";
 import Joi from "joi";
 import { toast } from "react-toastify";
+import { apiRequest } from "../../utils/api";
 
 // Async thunk to update user info (name, username, email, phone)
 export const updateUser = createAsyncThunk(
   "user/update",
   async (userInfo, { rejectWithValue }) => {
     try {
-      const response = await fetch("/api/user", {
+      const data = await apiRequest("/api/user", {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(userInfo)
+        body: userInfo
       });
-
-      if (!response.ok) {
-        throw new Error("Failed to update user");
-      }
-
-      return await response.json();
+      return data;
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -32,19 +25,11 @@ export const changePassword = createAsyncThunk(
   "user/changePassword",
   async ({ oldPassword, newPassword }, { rejectWithValue }) => {
     try {
-      const response = await fetch("/api/user/change-password", {
+      const data = await apiRequest("/api/user/change-password", {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ oldPassword, newPassword })
+        body: { oldPassword, newPassword }
       });
-
-      if (!response.ok) {
-        throw new Error("Failed to change password");
-      }
-
-      return await response.json();
+      return data;
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -71,8 +56,15 @@ const userSchema = Joi.object({
   __v: Joi.number()
 });
 
+let storedUser = null;
+try {
+  storedUser = JSON.parse(localStorage.getItem("userInfo") || "null");
+} catch {
+  localStorage.removeItem("userInfo");
+}
+
 let initialState = {
-  userInfo: JSON.parse(localStorage.getItem("userInfo") || "null")
+  userInfo: storedUser
 };
 
 // Validate userInfo against schema and check avatar, set default if missing

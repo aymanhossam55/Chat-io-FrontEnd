@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { logout } from "../../redux/reducers/userReducer";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
+import { apiRequest } from "../../utils/api";
 
 const Logout = () => {
   const modalRef = useRef(null); // Reference for modal
@@ -12,13 +13,11 @@ const Logout = () => {
   const dispatch = useDispatch();
   const handleLogout = async () => {
     try {
-      await fetch("/api/user/logout", {
-        method: "GET"
-      });
+      await apiRequest("/api/user/logout");
       dispatch(logout());
       navigate(siteMap.login.path, { replace: true });
     } catch (error) {
-      toast.error("Failed to logout" + error.message);
+      toast.error(error.message || "Failed to logout");
     }
   };
 

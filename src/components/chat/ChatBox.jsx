@@ -8,6 +8,7 @@ import groupImg from "../../assets/groupChats.jpg";
 import { IoIosArrowBack } from "react-icons/io";
 import { toast } from "react-toastify";
 import socket from "../../utils/Socket";
+import { apiRequest } from "../../utils/api";
 
 const ChatBox = ({ selectedChat, handleBack }) => {
   const { userInfo } = useSelector((state) => state.user);
@@ -58,20 +59,14 @@ const ChatBox = ({ selectedChat, handleBack }) => {
       }
 
       try {
-        const response = await fetch(`/api/message`, {
+        const data = await apiRequest("/api/message", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
+          body: {
             chatId: selectedChat._id,
             content: newMessage,
             contentType: "text",
-          }),
+          }
         });
-        if (!response.ok) throw new Error("Failed to send message");
-
-        const data = await response.json();
         dispatch(addMessage(data.data));
         socket.emit("newMessage", data.data);
         setNewMessage("");
@@ -117,8 +112,6 @@ const ChatBox = ({ selectedChat, handleBack }) => {
     socket.on("messageReceived", (message) => {
       if (message && message.content) {
         dispatch(addMessage(message));
-      } else {
-        console.error("Invalid message format:", message);
       }
     });
   }, [dispatch]);

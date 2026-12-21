@@ -4,30 +4,37 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import siteMap from "./../../sitemap";
 import Logo from "./../../components/common/Logo";
+import { apiRequest, ApiError } from "../../utils/api";
+import { validateWithSchema, verificationSchema } from "../../utils/validation";
 
 const VerifyEmail = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleVerify = async () => {
+    if (isSubmitting) return;
+    const validation = validateWithSchema(verificationSchema, {
+      email,
+      verificationCode: code.trim()
+    });
+    if (validation.errors.length) {
+      validation.errors.forEach((message) => toast.error(message));
+      return;
+    }
+    setIsSubmitting(true);
     try {
-      const response = await fetch("/api/user/verify", {
+      const data = await apiRequest("/api/user/verify", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, verificationCode: code })
+        body: validation.value
       });
-      const data = await response.json();
-
-      if (!response.ok) {
-        toast.error(data.message || "Verification failed!");
-        return;
-      }
-
-      toast.success(data.message);
+      toast.success(data.message || "Email verified successfully");
       navigate(siteMap.login.path);
     } catch (error) {
-      toast.error(error.message || "Verification failed!");
+      toast.error(error instanceof ApiError ? error.message : "Verification failed");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -55,7 +62,9 @@ const VerifyEmail = () => {
             <label className="block text-sm mb-2 font-semibold text-neutral">Enter Code</label>
             <input type="text" placeholder="Enter the code" className="input input-bordered w-full" value={code} onChange={(e) => setCode(e.target.value)} />
           </div>
-          <button onClick={handleVerify} className="btn btn-primary w-full h-12 text-lg mb-4">Verify</button>
+          <button onClick={handleVerify} disabled={isSubmitting} className="btn btn-primary w-full h-12 text-lg mb-4">
+            {isSubmitting ? "Verifying..." : "Verify"}
+          </button>
         </div>
       </div>
     </div>

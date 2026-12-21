@@ -1,19 +1,12 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { toast } from "react-toastify";
+import { apiRequest } from "../../utils/api";
 
 // Thunk for fetching messages for a selected chat
 export const fetchMessages = createAsyncThunk(
   "messages/fetchMessages",
   async (chatId) => {
-    const response = await fetch(`/api/message/${chatId}`, {
-      method: "GET"
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch messages");
-    }
-
-    const data = await response.json();
+    const data = await apiRequest(`/api/message/${encodeURIComponent(chatId)}`);
     return data.data; // Return the fetched messages
   }
 );

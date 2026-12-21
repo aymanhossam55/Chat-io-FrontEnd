@@ -4,16 +4,22 @@ import { Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { updateUser } from "../../redux/reducers/userReducer";
 import { toast } from "react-toastify";
+import { updateUserSchema, validateWithSchema } from "../../utils/validation";
 
 const EditPersonalInfo = () => {
   const [isUpdateInfo, setUpdateInfo] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [isDisabled, setIsDisabled] = useState(true);
-  const [userInfo, setUserInfo] = useState(
-    JSON.parse(localStorage.getItem("userInfo"))
-  );
+  const [userInfo, setUserInfo] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("userInfo")) || {};
+    } catch {
+      return {};
+    }
+  });
   const [editInfo, setEditInfoState] = useState({ ...userInfo });
   const dispatch = useDispatch();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -32,19 +38,21 @@ const EditPersonalInfo = () => {
     }
   };
 
-  const toggleDisabled = () => {
-    setIsDisabled(!isDisabled); // Toggle the disabled state
-  };
-
   const submitForm = async (e) => {
     e.preventDefault();
-
-    dispatch(updateUser(editInfo));
-
-    setUserInfo(editInfo);
-    setIsDisabled(false);
-    toggleDisabled();
-    toast.success("User information updated successfully");
+    const validation = validateWithSchema(updateUserSchema, editInfo);
+    if (validation.errors.length) {
+      validation.errors.forEach((message) => toast.error(message));
+      return;
+    }
+    setIsSubmitting(true);
+    const resultAction = await dispatch(updateUser(validation.value));
+    setIsSubmitting(false);
+    if (updateUser.fulfilled.match(resultAction)) {
+      setUserInfo(validation.value);
+      setIsDisabled(true);
+      toast.success("User information updated successfully");
+    }
   };
 
   const handleChange = (e) => {
@@ -234,9 +242,10 @@ const EditPersonalInfo = () => {
             ) : (
               <button
                 type="submit"
+                disabled={isSubmitting}
                 className="btn btn-primary px-6 py-3 rounded-md text-lg font-medium"
               >
-                Save Changes
+                {isSubmitting ? "Saving..." : "Save Changes"}
               </button>
             )}
           </div>

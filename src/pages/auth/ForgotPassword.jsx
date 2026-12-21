@@ -5,6 +5,8 @@ import { IoIosArrowBack } from "react-icons/io";
 import { toast } from "react-toastify";
 import siteMap from "../../sitemap";
 import Logo from "../../components/common/Logo";
+import { apiRequest, ApiError } from "../../utils/api";
+import { emailSchema } from "../../utils/validation";
 
 const intialState = {
   username: ""
@@ -14,30 +16,29 @@ export default function ForgotPassword() {
   const navigate = useNavigate();
   const [formDate, setFormData] = useState(intialState);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const handleChange = (e) => {
     setFormData({ ...formDate, [e.target.name]: e.target.value });
   };
   const handleOnSubmit = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
+    const validation = emailSchema.validate(formDate.username.trim());
+    if (validation.error) {
+      setError("Enter a valid email address");
+      return;
+    }
+    setError("");
     setIsSubmitting(true);
     try {
-      const response = await fetch("/api/user/forgot-password", {
+      const data = await apiRequest("/api/user/forgot-password", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(formDate)
+        body: { username: formDate.username.trim() }
       });
-      const data = await response.json();
-      if (!response.ok) {
-        toast.error(data.message || data.errors?.[0]?.msg || "Failed to reset password");
-      } else {
-        toast.success(data.message);
-        navigate(siteMap.login.path);
-      }
+      toast.success(data.message || "Password reset email sent");
+      navigate(siteMap.login.path);
     } catch (error) {
-      toast.error(error.message || "Failed to reset password");
+      toast.error(error instanceof ApiError ? error.message : "Failed to reset password");
     } finally {
       setIsSubmitting(false);
     }
@@ -102,6 +103,7 @@ export default function ForgotPassword() {
               disabled={isSubmitting}
               onChange={handleChange}
             />
+            {error && <span className="text-sm text-error">{error}</span>}
           </label>
           <button type="submit" className="btn btn-primary w-full capitalize" disabled={isSubmitting}>
             {isSubmitting ? "Sending reset email..." : "Reset Your Password"}

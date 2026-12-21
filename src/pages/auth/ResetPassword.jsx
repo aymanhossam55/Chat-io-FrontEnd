@@ -6,6 +6,8 @@ import { toast } from "react-toastify";
 import { FaRegEyeSlash } from "react-icons/fa";
 import siteMap from "../../sitemap";
 import Logo from "../../components/common/Logo";
+import { apiRequest, ApiError } from "../../utils/api";
+import { passwordSchema } from "../../utils/validation";
 
 const intialState = {
   password: "",
@@ -20,6 +22,7 @@ export default function ResetPassword() {
   const { restToken } = useParams();
   const navigate = useNavigate();
   const [formData, setFormData] = useState(intialState);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const handleChange = (e) => {
     if (e.target.name === "confirmPassword") {
       if (formData.password !== e.target.value) {
@@ -32,23 +35,28 @@ export default function ResetPassword() {
   };
   const handleOnSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    if (passwordSchema.validate(formData.password).error) {
+      setFormError("Use 8–128 characters with uppercase, lowercase, number, and symbol");
+      return;
+    }
+    if (formData.password !== formData.confirmPassword) {
+      setFormError("Passwords do not match");
+      return;
+    }
+    setFormError(null);
+    setIsSubmitting(true);
     try {
-      const response = await fetch(`/api/user/reset-password/${restToken}`, {
+      const data = await apiRequest(`/api/user/reset-password/${encodeURIComponent(restToken)}`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(formData)
+        body: { password: formData.password, confirmPassword: formData.confirmPassword }
       });
-      const data = await response.json();
-      if (!response.ok) {
-        toast.error(data.message);
-      } else {
-        toast.success(data.message);
-        navigate(siteMap.login.path);
-      }
+      toast.success(data.message || "Password reset successful");
+      navigate(siteMap.login.path);
     } catch (error) {
-      toast.error(error.message);
+      toast.error(error instanceof ApiError ? error.message : "Password reset failed");
+    } finally {
+      setIsSubmitting(false);
     }
   };
   return (
@@ -141,8 +149,8 @@ export default function ResetPassword() {
               <span className="text-error text-sm">{formError}</span>
             )}
           </label>
-          <button type="submit" className="btn btn-primary w-full capitalize">
-            set password
+          <button type="submit" disabled={isSubmitting} className="btn btn-primary w-full capitalize">
+            {isSubmitting ? "Resetting password..." : "Set password"}
           </button>
         </form>
         </div>

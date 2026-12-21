@@ -5,6 +5,7 @@ import defaultAvatar from "../../assets/defaultProfile.jpg";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchChats } from "../../redux/reducers/chatReducer";
 import socket from "../../utils/Socket";
+import { apiRequest } from "../../utils/api";
 
 const AddUserToChat = () => {
   const { userInfo } = useSelector((state) => state.user);
@@ -16,17 +17,10 @@ const AddUserToChat = () => {
 
   const handleOnUserSelect = async (user) => {
     try {
-      const response = await fetch(`/api/chat/`, {
+      const data = await apiRequest("/api/chat/", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ userId: user._id })
+        body: { userId: user._id }
       });
-      if (!response.ok) {
-        throw new Error("Failed to add user to chat");
-      }
-      const data = await response.json();
       handleResearch();
       addModal.current.close();
       dispatch(fetchChats());
@@ -41,13 +35,7 @@ const AddUserToChat = () => {
     setIsFormSubmitted(true);
     try {
       // fetch the users from the server
-      const response = await fetch(`/api/user/?search=${search}`, {
-        method: "GET"
-      });
-      if (!response.ok) {
-        throw new Error("Failed to fetch users");
-      }
-      const data = await response.json();
+      const data = await apiRequest(`/api/user/?search=${encodeURIComponent(search)}`);
       setUsers(data);
     } catch (error) {
       toast.error(error.message);

@@ -4,6 +4,8 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import siteMap from "../../sitemap";
 import Logo from "../../components/common/Logo";
+import { apiRequest, ApiError } from "../../utils/api";
+import { registerSchema, validateWithSchema } from "../../utils/validation";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -13,55 +15,38 @@ const Register = () => {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleRegister = async (e) => {
     e.preventDefault();
-
-    if (password === confirmPassword) {
-      const userData = {
-        username: userName,
-        name: fullName,
-        email,
-        phone,
-        password
-      };
-
-      try {
-        const response = await fetch("/api/user/register", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(userData)
-        });
-        const data = await response.json();
-        
-        if (!response.ok) {
-          // Handle non-OK responses
-          if (data.errors) {
-            // Display error messages
-            data.errors.forEach((error) => {
-              toast.error(error.msg);
-            });
-          } else {
-            // Display error message
-            toast.error(data.message || "Registration failed!");
-          }
-          return;
-        }
-
-        toast.success(data.message);
-
-        e.target.reset();
-        navigate(siteMap.verify.path, { replace: true });
-      } catch (error) {
-        toast.error(error.message || "Registration failed!");
-      }
-    } else {
-      toast.error("Passwords do not match!");
+    if (isSubmitting) return;
+    const form = {
+      name: fullName,
+      username: userName,
+      email,
+      phone,
+      password,
+      confirmPassword
+    };
+    const validation = validateWithSchema(registerSchema, form);
+    if (validation.errors.length) {
+      validation.errors.forEach((message) => toast.error(message));
+      return;
     }
 
-
+    setIsSubmitting(true);
+    try {
+      const data = await apiRequest("/api/user/register", {
+        method: "POST",
+        body: validation.value
+      });
+      toast.success(data.message || "Registration successful");
+      navigate(siteMap.verify.path, { replace: true });
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : "Registration failed");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -186,9 +171,10 @@ const Register = () => {
 
           <button
             type="submit"
+            disabled={isSubmitting}
             className="btn btn-primary w-full h-12 text-lg mb-4"
           >
-            Register
+            {isSubmitting ? "Creating account..." : "Register"}
           </button>
         </form>
 

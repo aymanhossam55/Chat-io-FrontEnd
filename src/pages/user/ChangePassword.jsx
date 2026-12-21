@@ -1,9 +1,10 @@
-import { faker } from "@faker-js/faker";
 import { useState, useEffect } from "react";
 import { CgClose } from "react-icons/cg";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { changePassword } from "../../redux/reducers/userReducer"; // Ensure this action is defined in your reducer
+import { toast } from "react-toastify";
+import { passwordSchema } from "../../utils/validation";
 
 const ChangePassword = () => {
   const [isChangePassword, SetChangePassword] = useState(false);
@@ -13,9 +14,10 @@ const ChangePassword = () => {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState(""); // To store success/error messages
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const dispatch = useDispatch();
-  const { userInfo, error } = useSelector((state) => state.user); // Assuming error handling from the state
+  const { userInfo } = useSelector((state) => state.user);
 
   useEffect(() => {
     const handleResize = () => {
@@ -38,7 +40,15 @@ const ChangePassword = () => {
     e.preventDefault();
 
     if (newPassword !== confirmPassword) {
-      alert("Passwords do not match");
+      toast.error("Passwords do not match");
+      return;
+    }
+    if (!oldPassword) {
+      toast.error("Old password is required");
+      return;
+    }
+    if (passwordSchema.validate(newPassword).error) {
+      toast.error("Use 8–128 characters with uppercase, lowercase, number, and symbol");
       return;
     }
 
@@ -47,12 +57,15 @@ const ChangePassword = () => {
       newPassword
     };
 
+    setIsSubmitting(true);
     const resultAction = await dispatch(changePassword(passwordPayload));
+    setIsSubmitting(false);
 
     if (changePassword.fulfilled.match(resultAction)) {
       setMessage("Password changed successfully!");
     } else {
-      setMessage("Error changing password: " + error);
+      setMessage(resultAction.payload || "Error changing password");
+      toast.error(resultAction.payload || "Error changing password");
     }
 
     setOldPassword("");
@@ -71,7 +84,7 @@ const ChangePassword = () => {
 
         <div className="flex items-center mb-8">
           <img
-            src={faker.image.avatar()}
+            src={userInfo.avatar}
             alt="User Profile"
             className="w-20 h-20 rounded-full mr-6"
           />
@@ -213,9 +226,10 @@ const ChangePassword = () => {
           <div className="flex justify-end">
             <button
               type="submit"
+              disabled={isSubmitting}
               className="btn btn-primary px-6 py-3 rounded-md text-lg font-medium"
             >
-              Change The Password
+              {isSubmitting ? "Changing..." : "Change The Password"}
             </button>
           </div>
         </form>

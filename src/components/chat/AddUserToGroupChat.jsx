@@ -7,6 +7,7 @@ import { fetchGroupChats } from "../../redux/reducers/chatReducer";
 import { AiOutlineCloseCircle } from "react-icons/ai";
 import { GoIssueClosed } from "react-icons/go";
 import Loading from "./../common/Loading";
+import { apiRequest } from "../../utils/api";
 
 const AddUserToGroupChat = () => {
   const addModal = useRef(null);
@@ -32,13 +33,7 @@ const AddUserToGroupChat = () => {
     setSearchLoading(true);
     try {
       // fetch the users from the server
-      const response = await fetch(`/api/user/?search=${search}`, {
-        method: "GET"
-      });
-      if (!response.ok) {
-        throw new Error("Failed to fetch users");
-      }
-      const data = await response.json();
+      const data = await apiRequest(`/api/user/?search=${encodeURIComponent(search)}`);
 
       setUsers(
         data.filter((user) => {
@@ -83,20 +78,22 @@ const AddUserToGroupChat = () => {
 
   const handleCreateGroup = async (e) => {
     e.preventDefault();
+    if (!chatName.trim()) {
+      toast.error("Chat name is required");
+      return;
+    }
+    if (groupUsers.length === 0) {
+      toast.error("Add at least one user");
+      return;
+    }
     try {
-      const response = await fetch("/api/chat/group", {
+      await apiRequest("/api/chat/group", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
+        body: {
           users: groupUsers.map((user) => user._id),
           chatName
-        })
+        }
       });
-      if (!response.ok) {
-        throw new Error("Failed to create group chat");
-      }
       dispatch(fetchGroupChats());
       addModal.current.close();
       handleCloseModal();

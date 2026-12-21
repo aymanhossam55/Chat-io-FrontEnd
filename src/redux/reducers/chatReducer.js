@@ -1,17 +1,10 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { toast } from "react-toastify";
 import defaultAvatar from "../../assets/defaultProfile.jpg";
+import { apiRequest } from "../../utils/api";
 // Adjusted async thunk for fetching private chats
 export const fetchChats = createAsyncThunk("chat/fetchChats", async (searchQuery = "") => {
-  const response = await fetch(`/api/chat?searchTerm=${searchQuery}`, {
-    method: "GET"
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch private chats");
-  }
-
-  const data = await response.json();
+  const data = await apiRequest(`/api/chat?searchTerm=${encodeURIComponent(searchQuery)}`);
   return { privateChats: data }; // Return the fetched private chats
 });
 
@@ -19,15 +12,7 @@ export const fetchChats = createAsyncThunk("chat/fetchChats", async (searchQuery
 export const fetchGroupChats = createAsyncThunk(
   "chat/fetchGroupChats",
   async (searchQuery = "") => {
-    const response = await fetch(`/api/chat/group?searchTerm=${searchQuery}`, {
-      method: "GET"
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch group chats");
-    }
-
-    const data = await response.json();
+    const data = await apiRequest(`/api/chat/group?searchTerm=${encodeURIComponent(searchQuery)}`);
     return { groupChats: data }; // Return the fetched group chats
   }
 );

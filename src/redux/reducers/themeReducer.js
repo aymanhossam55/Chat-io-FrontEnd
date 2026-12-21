@@ -1,6 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-let darkMode = JSON.parse(localStorage.getItem("darkMode"));
+let darkMode = null;
+try {
+  darkMode = JSON.parse(localStorage.getItem("darkMode"));
+} catch {
+  darkMode = null;
+}
 
 if (typeof darkMode !== "boolean") {
   darkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;

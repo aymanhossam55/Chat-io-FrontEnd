@@ -19,7 +19,6 @@ const LastSeen = () => {
   // Apply the choice and update the main state
   const applyChoice = () => {
     setSelectedOption(tempOption); // Update the main state
-    console.log("Selected option:", tempOption); // Placeholder for database logic
     document.getElementById("my_modal_1").close();
   };
 

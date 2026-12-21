@@ -6,58 +6,44 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import siteMap from "../../sitemap";
 import Logo from "../../components/common/Logo";
+import { apiRequest, ApiError } from "../../utils/api";
+import { emailSchema } from "../../utils/validation";
 
 const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    const nextErrors = {};
+    const emailValidation = emailSchema.validate(email.trim());
+    if (emailValidation.error) nextErrors.email = "Enter a valid email address";
+    if (!password) nextErrors.password = "Password is required";
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) return;
 
-    if (email && password) {
-      try {
-        // Send a POST request to the backend for login
-        const response = await fetch("/api/user/login", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ email, password })
-        });
-        const data = await response.json();
-
-        if (!response.ok) {
-          // Handle non-OK responses
-          if (data.errors) {
-            // Display error messages
-            data.errors.forEach((error) => {
-              toast.error(error.msg);
-            });
-          } else {
-            if (data.message === "Verify your email") {
-              toast.error(data.message);
-              navigate(siteMap.verify.path, { replace: true });
-            } else {
-              // Display error message
-              toast.error(data.message || "Login failed");
-            }
-          }
-          return;
-        }
-
-        // Dispatch login action with user data
-        dispatch(login(data.user));
-
-        // Navigate to home or dashboard
-        navigate(siteMap.home.path, { replace: true });
-      } catch (error) {
-        // Handle errors
-        toast.error(error.message || "Login failed");
+    setIsSubmitting(true);
+    try {
+      const data = await apiRequest("/api/user/login", {
+        method: "POST",
+        body: { email: email.trim(), password }
+      });
+      dispatch(login(data.user));
+      toast.success("Welcome back");
+      navigate(siteMap.home.path, { replace: true });
+    } catch (error) {
+      const message = error instanceof ApiError ? error.message : "Login failed";
+      toast.error(message);
+      if (message === "Verify your email") {
+        navigate(siteMap.verify.path, { replace: true });
       }
-    } else {
-      toast.error("Please enter valid credentials");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -103,7 +89,9 @@ const Login = () => {
             className="input input-bordered h-12 w-full"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            disabled={isSubmitting}
           />
+          {errors.email && <p className="mt-1 text-sm text-error">{errors.email}</p>}
         </div>
 
         <div className="mb-5">
@@ -116,7 +104,9 @@ const Login = () => {
             className="input input-bordered h-12 w-full"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            disabled={isSubmitting}
           />
+          {errors.password && <p className="mt-1 text-sm text-error">{errors.password}</p>}
         </div>
 
         <div className="flex items-center justify-between mb-6">
@@ -130,9 +120,10 @@ const Login = () => {
 
         <button
           type="submit"
+          disabled={isSubmitting}
           className="btn btn-primary mb-4 h-12 w-full text-base"
         >
-          Login
+          {isSubmitting ? "Signing in..." : "Login"}
         </button>
 
         <div className="text-center">

@@ -1,14 +1,11 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { apiRequest } from "../../utils/api";
 
 // Fetch notifications
 export const fetchNotifications = createAsyncThunk(
     "notifications/fetchNotifications",
     async () => {
-        const response = await fetch(`/api/notifications`);
-        if (!response.ok) {
-            throw new Error("Failed to fetch notifications");
-        }
-        const data = await response.json();
+        const data = await apiRequest("/api/notifications");
         return data.notifications; // Ensure this matches the API response structure
     }
 );
@@ -17,13 +14,7 @@ export const fetchNotifications = createAsyncThunk(
 export const deleteAllNotifications = createAsyncThunk(
     "notifications/deleteAllNotifications",
     async () => {
-        const response = await fetch(`/api/notifications`, {
-            method: "DELETE",
-        });
-        if (!response.ok) {
-            throw new Error("Failed to delete notifications");
-        }
-        const data = await response.json();
+        const data = await apiRequest("/api/notifications", { method: "DELETE" });
         return data; // API returns success message and deleted count
     }
 );

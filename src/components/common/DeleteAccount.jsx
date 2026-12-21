@@ -3,6 +3,7 @@ import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
 import { logout } from "./../../redux/reducers/userReducer"
 import DeleteAccountImg from "../../assets/DeleteAccountImg.svg";
+import { apiRequest } from "../../utils/api";
 
 const DeleteAccount = () => {
   const [isOpen, setIsOpen] = useState(false);  
@@ -18,21 +19,12 @@ const DeleteAccount = () => {
 
   const handleDelete = async () => {
     try {
-      const response = await fetch('/api/user', {
-        method: 'DELETE',
-      });
-
-      if (response.ok) {
-        closeModal();
-        dispatch(logout());
-        toast.success("Account deleted successfully.");
-
-      } else {
-        const errorData = await response.json();
-        toast.error("Error deleting account:", errorData.message);
-      }
+      await apiRequest("/api/user", { method: "DELETE" });
+      closeModal();
+      dispatch(logout());
+      toast.success("Account deleted successfully.");
     } catch (error) {
-      toast.error("Error:", error);
+      toast.error(error.message || "Failed to delete account");
     }
   };
 
