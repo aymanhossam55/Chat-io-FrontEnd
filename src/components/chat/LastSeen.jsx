@@ -3,13 +3,11 @@ import LastSeenImg from "../../assets/LastSeenImg.svg";
 
 const LastSeen = () => {
   const [selectedOption, setSelectedOption] = useState("off"); // Default value
-  const [modalOpen, setModalOpen] = useState(false);
   const [tempOption, setTempOption] = useState("off"); // Temporary state for the modal
 
   // Open modal function
   const openModal = () => {
     setTempOption(selectedOption); // Store the current selection when opening the modal
-    setModalOpen(true);
     document.getElementById("my_modal_1").showModal();
   };
 
@@ -22,7 +20,6 @@ const LastSeen = () => {
   const applyChoice = () => {
     setSelectedOption(tempOption); // Update the main state
     console.log("Selected option:", tempOption); // Placeholder for database logic
-    setModalOpen(false);
     document.getElementById("my_modal_1").close();
   };
 

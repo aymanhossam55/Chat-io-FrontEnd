@@ -124,8 +124,8 @@ const ChatBox = ({ selectedChat, handleBack }) => {
   }, [dispatch]);
 
   return (
-    <div className="relative flex flex-col h-screen">
-  <div className="flex justify-between items-center p-2 bg-primary px-8">
+    <div className="relative flex flex-col h-[100dvh] lg:h-[100dvh]">
+  <div className="flex h-16 shrink-0 justify-between items-center border-b border-base-300 bg-base-100 px-3 sm:px-5">
     <div className="flex items-center gap-4">
       <div className="relative">
         <img
@@ -134,19 +134,22 @@ const ChatBox = ({ selectedChat, handleBack }) => {
           className="h-12 w-12 rounded-full"
         />
       </div>
-      <p className="text text-2xl text-white">{chatName}</p>
+      <div className="min-w-0">
+        <p className="truncate text-base font-bold sm:text-lg">{chatName}</p>
+        <p className="text-xs text-base-content/60">Active conversation</p>
+      </div>
     </div>
     <button
-      className="flex gap-2 items-center text-white capitalize"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base-content/70 hover:bg-base-200"
       onClick={handleBack}
     >
       <IoIosArrowBack />
-      <span>back</span>
+      <span className="sr-only">Back</span>
     </button>
   </div>
 
   <div
-    className="flex-1 overflow-y-auto p-4 pb-16 w-full break-words"  // Use flex-1 to ensure it fills the available space
+    className="flex-1 overflow-y-auto px-3 py-4 sm:px-5 w-full break-words"
     ref={messagesRef}
   >
     {loading ? (
@@ -176,7 +179,7 @@ const ChatBox = ({ selectedChat, handleBack }) => {
   <form
     onSubmit={sendMessage}
     method="post"
-    className="flex items-center gap-3 p-4 bg-base-100 w-full border-t"
+    className="flex shrink-0 items-center gap-2 border-t border-base-300 bg-base-100 p-2.5 pb-[calc(.625rem+env(safe-area-inset-bottom))] sm:gap-3 sm:p-4"
   >
     <input
       type="text"

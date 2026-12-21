@@ -27,40 +27,40 @@ const GroupChat = () => {
   };
 
   return (
-    <div className="w-full grid grid-cols-12 overflow-y-hidden h-screen">
+    <div className="app-content w-full grid grid-cols-12">
       <div
         className={`${
           selectedChat ? "md:block hidden" : ""
-        } col-span-12 md:col-span-4 p-6`}
+        } col-span-12 md:col-span-4 lg:col-span-3 border-r border-base-300 bg-base-100 p-3 sm:p-4`}
       >
         <div className="flex justify-between mb-3">
-          <h1 className="capitalize text-2xl font-bold mb-4">Group chats</h1>
+          <h1 className="text-xl font-bold sm:text-2xl">Groups</h1>
           <AddUserToGroupChat />
         </div>
         <div className="flex gap-2 mb-4 justify-between">
           <input
             type="text"
             placeholder="Search "
-            className="input input-bordered bg-white px-4 text-neutral w-full"
+            className="input input-bordered w-full bg-base-100"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <button className="btn btn-primary capitalize" onClick={handleSearch}>search</button>
+          <button className="btn btn-primary px-4" onClick={handleSearch}>Search</button>
         </div>
 
         {
- <ul className="h-screen lg:overflow-y-scroll border-r-2 border-base-200 pb-52">
+ <ul className="h-[calc(100dvh-10rem)] overflow-y-auto pr-1 pb-24 md:pb-6">
         {loading ? (
           <ChatSkelton />
         ) : groupChats.length === 0 ? (
-          <li className="text-center p-4">No results found</li> // Message for no results
+          <li className="surface-card mx-1 p-5 text-center text-sm text-base-content/60">No groups found</li>
         ) : (
           groupChats.map((chat) => (
             <li
               key={chat._id}
-              className={`p-2 m-2 rounded-xl flex items-center gap-3 cursor-pointer ${
+              className={`chat-list-item mb-2 rounded-xl p-2.5 flex items-center gap-3 cursor-pointer ${
                 selectedChat && selectedChat._id === chat._id
-                  ? "bg-primary"
+                  ? "chat-list-item-active"
                   : ""
               } ${isDark ? "bg-black text-white" : "bg-white text-black"}`}
             >
@@ -94,7 +94,7 @@ const GroupChat = () => {
         }
       </div>
       <div
-        className={`col-span-12 md:col-span-8 ${
+        className={`col-span-12 md:col-span-8 lg:col-span-9 bg-base-100 ${
           selectedChat ? "" : "hidden md:block"
         }`}
       >

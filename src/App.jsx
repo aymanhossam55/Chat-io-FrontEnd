@@ -24,7 +24,7 @@ export default function App() {
   const isDark = useSelector((state) => state.theme.darkMode);
 
   return (
-    <main className="h-screen">
+    <main className="min-h-dvh">
       {<ToastContainer theme={isDark ? "dark" : "light"} />}
       <Routes>
         <Route

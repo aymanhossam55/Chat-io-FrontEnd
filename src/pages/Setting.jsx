@@ -9,8 +9,8 @@ const Setting = () => {
   const userInfo = useSelector((state) => state.user.userInfo);
 
   return (
-    <div className="flex flex-col lg:flex-row w-full min-h-screen bg-base-100">
-      <div className="w-full lg:w-[30%] p-8 bg-base-100 shadow-lg min-h-full">
+    <div className="page-scroll flex flex-col lg:flex-row w-full bg-base-100 pb-20 lg:pb-0">
+      <div className="surface-card m-3 w-[calc(100%-1.5rem)] p-5 sm:p-7 lg:m-6 lg:w-[32%] lg:max-w-md">
         <h1 className="text-3xl font-bold mb-8">Setting</h1>
         <div className="flex items-center mb-8">
           <img
@@ -26,7 +26,7 @@ const Setting = () => {
         <Logout />
       </div>
 
-      <div className="hidden lg:flex flex-1 bg-primary justify-center items-center p-8 min-h-full">
+      <div className="hidden lg:flex flex-1 auth-visual justify-center items-center p-8 min-h-full">
         <div className="text-center">
           <img
             src={chat} 

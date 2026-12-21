@@ -114,14 +114,14 @@ const userSlice = createSlice({
         state.userInfo = action.payload.user;
         localStorage.setItem("userInfo", JSON.stringify(action.payload.user));
       })
-      .addCase(updateUser.rejected, (state, action) => {
-        toast.error("Failed to update user:", action);
+      .addCase(updateUser.rejected, (_state, action) => {
+        toast.error(action.payload || "Failed to update user");
       })
-      .addCase(changePassword.fulfilled, (state, action) => {
+      .addCase(changePassword.fulfilled, () => {
         toast.success("Password changed successfully!");
       })
-      .addCase(changePassword.rejected, (state, action) => {
-        toast.error("Failed to change password:", action);
+      .addCase(changePassword.rejected, (_state, action) => {
+        toast.error(action.payload || "Failed to change password");
       });
   }
 });

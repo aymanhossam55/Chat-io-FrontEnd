@@ -60,7 +60,7 @@ const EditPersonalInfo = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row light:text-base-100 font-roboto w-full">
+    <div className="page-scroll flex flex-col md:flex-row light:text-base-100 font-roboto w-full pb-20 lg:pb-0">
       {/* Sidebar Section */}
       <div
         className={`w-full md:w-[40%] lg:w-[30%] p-8 bg-base-100 shadow-lg border-r-2 border-b-neutral s:border-0 ${

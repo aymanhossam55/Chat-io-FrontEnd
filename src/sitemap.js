@@ -8,7 +8,7 @@ const siteMap = {
   userInfo: { path: "/app/user-info" },
   notifications: { path: "/app/notifications" },
   changePassword: { path: "/app/change-password" },
-  personalInfo: { path: "/app/personal-info" },
+  personalInfo: { path: "/app/Personal-info" },
   chats: { path: "/app/chats" },
   groups: { path: "/app/groups" },
   settings: { path: "/app/settings" },

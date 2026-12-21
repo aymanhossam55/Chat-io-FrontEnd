@@ -38,16 +38,16 @@ const FAQs = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-base-100  font-roboto">
+    <div className="page-scroll flex flex-col lg:flex-row bg-base-100 pb-20 lg:pb-0 font-roboto">
       
       {/* FAQ Section */}
-      <div className="w-full lg:w-1/2 bg-base-100 p-8 ">
+      <div className="w-full lg:w-1/2 p-4 sm:p-6 lg:p-8">
         <h2 className="text-2xl font-bold mb-4">FAQs</h2>
         <div className="space-y-4 text-neutral">
           {faqs.map((faq, index) => (
             <div
               key={index}
-              className="bg-white rounded-md p-4 shadow cursor-pointer"
+              className="surface-card p-4 cursor-pointer"
               onClick={() => toggleFaq(index)}
             >
               <div className="flex justify-between items-center">
@@ -66,7 +66,7 @@ const FAQs = () => {
         </div>
       </div>
 
-      <div className="hidden lg:flex lg:w-1/2 bg-primary justify-center items-center h-screen">
+      <div className="hidden lg:flex lg:w-1/2 auth-visual justify-center items-center h-screen">
         <RightSide />
       </div>
     </div>

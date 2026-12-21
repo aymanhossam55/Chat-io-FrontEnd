@@ -38,9 +38,9 @@ export default function ForgotPassword() {
     }
   };
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-base-100">
+    <div className="auth-shell flex min-h-dvh flex-col lg:flex-row">
       {/* Left side */}
-      <div className="w-full flex flex-col md:flex-row lg:w-1/2 bg-primary p-8 text-white justify-center items-center">
+      <div className="auth-visual hidden w-full md:flex lg:w-[46%] p-8 text-white justify-center items-center">
         <div className="flex flex-col justify-center items-center w-full">
           <img
             src={leftImg}
@@ -58,7 +58,8 @@ export default function ForgotPassword() {
       </div>
 
       {/* Right side */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center p-6 lg:p-12 relative">
+      <div className="relative flex w-full flex-1 items-center justify-center p-5 sm:p-8 lg:p-12">
+        <div className="auth-card">
         <Logo
           containerClass="absolute top-8 right-8"
           imgClass="w-10 md:w-16 rounded-full"
@@ -99,6 +100,7 @@ export default function ForgotPassword() {
             Reset Your Password
           </button>
         </form>
+        </div>
       </div>
     </div>
   );

@@ -62,14 +62,14 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-base-100">
+    <div className="auth-shell flex min-h-dvh flex-col lg:flex-row">
       {/* Left side */}
-      <div className="flex w-full lg:w-1/2 bg-primary p-8 lg:p-12 text-white justify-center items-center">
+      <div className="auth-visual hidden w-full p-8 text-white lg:flex lg:w-[46%] lg:p-12">
         <div className="flex flex-col justify-center items-center w-full">
           <img
             src={leftImage}
             alt="Welcome Image"
-            className="w-2/3 lg:w-3/4 mb-4 lg:mb-8"
+            className="mb-6 w-[min(70%,31rem)]"
           />
           <h1 className="text-2xl lg:text-4xl font-bold mb-4 lg:mb-6 text-center">
             Welcome To Chat Community
@@ -82,7 +82,8 @@ const Login = () => {
       </div>
 
       {/* Right side (Login form) */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center p-6 lg:p-12 relative">
+      <div className="relative flex w-full flex-1 items-center justify-center p-5 sm:p-8 lg:p-12">
+        <div className="auth-card">
         <Logo
           containerClass="absolute top-8 right-8"
           imgClass="w-10 md:w-16 rounded-full"
@@ -91,6 +92,7 @@ const Login = () => {
         <h2 className="text-2xl lg:text-3xl font-bold">Login</h2>
         <p className="text-sm mb-4 lg:mb-6">Login to access your account</p>
 
+        <form onSubmit={handleLogin}>
         <div className="mb-5">
           <label className="block text-sm mb-2 font-semibold text-neutral">
             Email or Username or Phone
@@ -98,7 +100,7 @@ const Login = () => {
           <input
             type="email"
             placeholder="example@gmail.com or 0123456789 or username"
-            className="input input-bordered w-full"
+            className="input input-bordered h-12 w-full"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -111,7 +113,7 @@ const Login = () => {
           <input
             type="password"
             placeholder="Password"
-            className="input input-bordered w-full"
+            className="input input-bordered h-12 w-full"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -127,8 +129,8 @@ const Login = () => {
         </div>
 
         <button
-          onClick={handleLogin}
-          className="btn btn-primary w-full h-12 text-lg mb-4"
+          type="submit"
+          className="btn btn-primary mb-4 h-12 w-full text-base"
         >
           Login
         </button>
@@ -144,6 +146,8 @@ const Login = () => {
               Sign up
             </Link>
           </p>
+        </div>
+        </form>
         </div>
       </div>
     </div>

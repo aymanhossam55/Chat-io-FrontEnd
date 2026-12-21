@@ -43,7 +43,7 @@ export default function SideBar({ children }) {
   return (
     <div className="drawer lg:drawer-open">
       <input id="my-drawer-2" type="checkbox" className="drawer-toggle" />
-      <div className="drawer-content grid">
+      <div className="drawer-content grid pb-16 lg:pb-0">
         <label
           htmlFor="my-drawer-2"
           className="drawer-button lg:hidden max-w-max p-3"
@@ -51,6 +51,28 @@ export default function SideBar({ children }) {
           <IoArrowRedoCircleOutline fontSize={24} />
         </label>
         {children}
+        <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-base-300 bg-base-100 px-2 py-2 lg:hidden">
+          {[
+            [siteMap.chats.path, <TiMessageTyping key="chats" />, "Chats"],
+            [siteMap.groups.path, <HiOutlineUserGroup key="groups" />, "Groups"],
+            [siteMap.notifications.path, <FaBell key="notifications" />, "Alerts"],
+            [siteMap.userInfo.path, <LuUser2 key="profile" />, "Profile"],
+            [siteMap.settings.path, <GoGear key="settings" />, "Settings"]
+          ].map(([path, icon, label]) => (
+            <Link
+              key={path}
+              to={path}
+              className={`flex min-w-0 flex-col items-center gap-1 rounded-lg px-1 py-1 text-[11px] ${
+                location.pathname === path
+                  ? "bg-primary/10 text-primary"
+                  : "text-base-content/70"
+              }`}
+            >
+              <span className="text-xl">{icon}</span>
+              <span className="truncate">{label}</span>
+            </Link>
+          ))}
+        </nav>
       </div>
       <div className="drawer-side">
         <label

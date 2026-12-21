@@ -5,8 +5,8 @@ import { useSelector } from "react-redux";
 const UserInfo = () => {
   const userInfo = useSelector((state) => state.user.userInfo);
   return (
-    <div className="min-h-screen flex flex-col md:flex-row light:text-base-100 font-roboto w-full">
-      <div className="w-full md:w-[40%] lg:w-[30%] p-8 bg-base-100 shadow-lg">
+    <div className="page-scroll flex flex-col md:flex-row bg-base-100 w-full pb-20 lg:pb-0">
+      <div className="surface-card m-3 w-[calc(100%-1.5rem)] p-5 sm:p-7 md:w-[40%] lg:m-6 lg:w-[32%] lg:max-w-md">
         <h1 className="text-3xl font-bold mb-8">Personal Information</h1>
 
         <div className="flex items-center mb-8">
@@ -83,7 +83,7 @@ const UserInfo = () => {
         </div>
       </div>
 
-      <div className="bg-primary text-center light:text-base-100 flex flex-col justify-center items-center p-12 w-full md:w-[60%] lg:w-[70%] s:hidden m:hidden">
+      <div className="auth-visual text-center text-white hidden md:flex flex-col justify-center items-center p-12 w-full md:w-[60%] lg:w-[68%]">
         <div className="flex justify-center">
           <img src={AmigosChatting} alt="Illustration" className="mb-8" />
         </div>

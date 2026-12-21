@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchNotifications, deleteAllNotifications } from "../redux/reducers/notificationReducer";
 import RightSide from "../components/common/RightSide";
@@ -18,9 +18,9 @@ const Notification = () => {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row bg-base-100 h-screen">
+    <div className="flex flex-col lg:flex-row bg-base-100 h-[100dvh] pb-16 lg:pb-0">
       {/* Notification Section */}
-      <div className="w-full lg:w-1/2 p-8 overflow-visible lg:overflow-y-scroll">
+      <div className="w-full lg:w-1/2 p-4 sm:p-6 lg:p-8 overflow-y-auto">
         <h2 className="text-2xl font-bold mb-6 text-base-content">
           Notifications
         </h2>
@@ -38,7 +38,7 @@ const Notification = () => {
             notifications.map((notification) => (
               <div
                 key={notification._id}
-                className="flex items-center bg-white rounded-md p-4 shadow"
+                className="surface-card flex items-center p-4"
               >
                 {/* Display Avatar */}
                 <img
