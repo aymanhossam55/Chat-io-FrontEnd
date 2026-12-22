@@ -7,6 +7,17 @@ export class ApiError extends Error {
   }
 }
 
+function resolveApiUrl(path) {
+  const baseUrl = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
+  if (!baseUrl || baseUrl === "/api") return path;
+
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  if (baseUrl.endsWith("/api") && normalizedPath.startsWith("/api/")) {
+    return `${baseUrl}${normalizedPath.slice(4)}`;
+  }
+  return `${baseUrl}${normalizedPath}`;
+}
+
 export async function apiRequest(path, options = {}) {
   const { headers, body, ...rest } = options;
   const maxRetries = [502, 503, 504].includes(options.expectedStatus) ? 2 : 2;
@@ -17,7 +28,7 @@ export async function apiRequest(path, options = {}) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 20_000);
     try {
-      response = await fetch(path, {
+      response = await fetch(resolveApiUrl(path), {
         ...rest,
         credentials: "include",
         signal: controller.signal,
