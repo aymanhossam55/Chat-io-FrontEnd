@@ -40,6 +40,16 @@ const Login = () => {
       const nextErrors = getFieldErrors(error);
       if (error instanceof ApiError && error.status === 401) nextErrors.password = "Incorrect credentials";
       if (error instanceof ApiError && error.status === 403) nextErrors.email = "Please verify your email first";
+      if (error instanceof ApiError && error.status === 400) {
+        const message = error.message.toLowerCase();
+        if (message.includes("verify")) {
+          nextErrors.email = "Please verify your email before logging in";
+        } else if (message.includes("incorrect") || message.includes("password")) {
+          nextErrors.password = "Incorrect email, username, phone, or password";
+        } else if (message.includes("not found")) {
+          nextErrors.email = "No account matches these login details";
+        }
+      }
       setErrors((current) => ({ ...current, ...nextErrors }));
       const message = getAuthErrorMessage(error instanceof ApiError ? error : new ApiError("Login failed"));
       if (error instanceof ApiError && error.status === 403) {
@@ -94,6 +104,7 @@ const Login = () => {
             className="input input-bordered h-12 w-full"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            onInput={() => setErrors((current) => ({ ...current, email: undefined }))}
             disabled={isSubmitting}
           />
           {errors.email && <p className="mt-1 text-sm text-error">{errors.email}</p>}
@@ -109,6 +120,7 @@ const Login = () => {
             className="input input-bordered h-12 w-full"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            onInput={() => setErrors((current) => ({ ...current, password: undefined }))}
             required
             minLength={8}
             disabled={isSubmitting}

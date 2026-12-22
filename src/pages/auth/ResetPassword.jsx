@@ -24,6 +24,7 @@ export default function ResetPassword() {
   const [formData, setFormData] = useState(intialState);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const handleChange = (e) => {
+    setFormError(null);
     if (e.target.name === "confirmPassword") {
       if (formData.password !== e.target.value) {
         setFormError("Password does not match");

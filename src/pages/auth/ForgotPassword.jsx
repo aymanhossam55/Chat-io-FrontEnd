@@ -18,6 +18,7 @@ export default function ForgotPassword() {
   const [error, setError] = useState("");
   const handleChange = (e) => {
     setFormData({ ...formDate, [e.target.name]: e.target.value });
+    setError("");
   };
   const handleOnSubmit = async (e) => {
     e.preventDefault();

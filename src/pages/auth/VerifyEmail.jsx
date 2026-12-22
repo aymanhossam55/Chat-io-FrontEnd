@@ -38,11 +38,11 @@ const VerifyEmail = () => {
       toast.success(data.message || "Email verified successfully");
       navigate(siteMap.login.path);
     } catch (error) {
+      const message = error instanceof ApiError ? error.message : "";
       const fieldErrors = getFieldErrors(error);
       if (!fieldErrors.email && /email/i.test(message)) fieldErrors.email = message;
       if (!fieldErrors.verificationCode && /expired|invalid|already/i.test(message)) fieldErrors.verificationCode = message;
       setErrors(fieldErrors);
-      const message = error instanceof ApiError ? error.message : "";
       if (error instanceof ApiError) {
         if (/expired/i.test(message)) toast.error("Verification code has expired");
         else if (/invalid/i.test(message)) toast.error("Invalid verification code");
@@ -69,22 +69,24 @@ const VerifyEmail = () => {
       <div className="relative flex w-full flex-1 items-center justify-center p-5 sm:p-8 lg:p-12">
         <div className="auth-card">
           <Logo containerClass="absolute top-8 right-8" imgClass="w-10 lg:w-16 rounded-full" />
+          <form onSubmit={(event) => { event.preventDefault(); handleVerify(); }}>
           <h2 className="text-2xl lg:text-3xl font-bold mb-4 lg:mb-6">Verify Code</h2>
           <p className="text-sm mb-4 lg:mb-6">Enter the authentication code sent to your email.</p>
 
           <div className="mb-5">
             <label className="block text-sm mb-2 font-semibold text-muted">Enter Your Email</label>
-            <input type="email" required placeholder="Enter the Email" className="input input-bordered w-full" value={email} onChange={(e) => setEmail(e.target.value)} disabled={isSubmitting} />
+            <input type="email" required placeholder="Enter the Email" className="input input-bordered w-full" value={email} onChange={(e) => { setEmail(e.target.value); setErrors((current) => ({ ...current, email: undefined })); }} disabled={isSubmitting} />
             {errors.email && <p className="mt-1 text-sm text-error">{errors.email}</p>}
           </div>
           <div className="mb-5">
             <label className="block text-sm mb-2 font-semibold text-muted">Enter Code</label>
-            <input type="text" required minLength={6} maxLength={6} placeholder="Enter the code" className="input input-bordered w-full" value={code} onChange={(e) => setCode(e.target.value)} disabled={isSubmitting} />
+            <input type="text" required minLength={6} maxLength={6} placeholder="Enter the code" className="input input-bordered w-full" value={code} onChange={(e) => { setCode(e.target.value); setErrors((current) => ({ ...current, verificationCode: undefined, code: undefined })); }} disabled={isSubmitting} />
             {(errors.verificationCode || errors.code) && <p className="mt-1 text-sm text-error">{errors.verificationCode || errors.code}</p>}
           </div>
-          <button onClick={handleVerify} disabled={isSubmitting} className="btn btn-primary w-full h-12 text-lg mb-4">
+          <button type="submit" disabled={isSubmitting} className="btn btn-primary w-full h-12 text-lg mb-4">
             {isSubmitting ? "Verifying..." : "Verify"}
           </button>
+          </form>
         </div>
       </div>
     </div>

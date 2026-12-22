@@ -17,6 +17,7 @@ const Register = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -31,17 +32,11 @@ const Register = () => {
     };
     const validation = validateWithSchema(registerSchema, form);
     if (validation.errors.length) {
-      const nextErrors = {};
-      validation.errors.forEach((message) => {
-        const lower = message.toLowerCase();
-        if (lower.includes("name")) nextErrors.name = message;
-        if (lower.includes("username")) nextErrors.username = message;
-        if (lower.includes("email")) nextErrors.email = message;
-        if (lower.includes("phone")) nextErrors.phone = message;
-        if (lower.includes("password") || lower.includes("pattern")) nextErrors.password = message;
-        if (lower.includes("match")) nextErrors.confirmPassword = message;
-      });
-      setErrors(nextErrors);
+      setErrors(validation.fieldErrors);
+      return;
+    }
+    if (!termsAccepted) {
+      setErrors({ terms: "Please accept the Terms and Privacy Policies" });
       return;
     }
 
@@ -55,6 +50,12 @@ const Register = () => {
       navigate(siteMap.verify.path, { replace: true });
     } catch (error) {
       const fieldErrors = getFieldErrors(error);
+      if (error instanceof ApiError && error.status === 400) {
+        const message = error.message.toLowerCase();
+        if (message.includes("email")) fieldErrors.email = error.message;
+        else if (message.includes("username")) fieldErrors.username = error.message;
+        else if (message.includes("phone")) fieldErrors.phone = error.message;
+      }
       setErrors(fieldErrors);
       const message = getAuthErrorMessage(error instanceof ApiError ? error : new ApiError("Registration failed"));
       if (message) toast.error(message);
@@ -108,6 +109,7 @@ const Register = () => {
                 className="input input-bordered w-full"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
+                onInput={() => setErrors((current) => ({ ...current, name: undefined }))}
                 required
               />
               {errors.name && <p className="mt-1 text-sm text-error">{errors.name}</p>}
@@ -123,6 +125,7 @@ const Register = () => {
                 className="input input-bordered w-full"
                 value={userName}
                 onChange={(e) => setUserName(e.target.value)}
+                onInput={() => setErrors((current) => ({ ...current, username: undefined }))}
                 required
               />
               {errors.username && <p className="mt-1 text-sm text-error">{errors.username}</p>}
@@ -140,6 +143,7 @@ const Register = () => {
                 className="input input-bordered w-full"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onInput={() => setErrors((current) => ({ ...current, email: undefined }))}
                 required
               />
               {errors.email && <p className="mt-1 text-sm text-error">{errors.email}</p>}
@@ -154,6 +158,7 @@ const Register = () => {
                 className="input input-bordered w-full"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                onInput={() => setErrors((current) => ({ ...current, phone: undefined }))}
                 required
               />
               {errors.phone && <p className="mt-1 text-sm text-error">{errors.phone}</p>}
@@ -170,6 +175,7 @@ const Register = () => {
               className="input input-bordered w-full"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              onInput={() => setErrors((current) => ({ ...current, password: undefined }))}
               required
               minLength={8}
             />
@@ -186,16 +192,26 @@ const Register = () => {
               className="input input-bordered w-full"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
+              onInput={() => setErrors((current) => ({ ...current, confirmPassword: undefined }))}
               required
               minLength={8}
             />
             {errors.confirmPassword && <p className="mt-1 text-sm text-error">{errors.confirmPassword}</p>}
           </div>
 
-          <label className="flex items-center mb-4 mt-6">
-            <input type="checkbox" className="checkbox mr-2" />I agree to all
-            the Terms and Privacy Policies
+          <label className="flex items-start gap-2 mb-2 mt-6">
+            <input
+              type="checkbox"
+              className="checkbox checkbox-primary mt-0.5"
+              checked={termsAccepted}
+              onChange={(e) => {
+                setTermsAccepted(e.target.checked);
+                setErrors((current) => ({ ...current, terms: undefined }));
+              }}
+            />
+            <span>I agree to the Terms and Privacy Policies</span>
           </label>
+          {errors.terms && <p className="mb-4 text-sm text-error">{errors.terms}</p>}
 
           <button
             type="submit"

@@ -16,7 +16,7 @@ export const passwordSchema = Joi.string()
 
 export const registerSchema = Joi.object({
   name: Joi.string().trim().min(2).max(60).required(),
-  username: Joi.string().trim().alphanum().min(3).max(30).required(),
+  username: Joi.string().trim().pattern(/^[a-zA-Z0-9_.-]+$/).min(3).max(30).required(),
   email: emailSchema,
   phone: Joi.string()
     .trim()
@@ -51,10 +51,15 @@ export function validateWithSchema(schema, value) {
     convert: false
   });
 
-  if (!error) return { value: validatedValue, errors: [] };
+  if (!error) return { value: validatedValue, errors: [], fieldErrors: {} };
 
-  return {
-    value: null,
-    errors: error.details.map((detail) => detail.message)
-  };
+  const fieldErrors = {};
+  const errors = error.details.map((detail) => {
+    const field = detail.path?.[0];
+    const message = detail.message.replace(/^"[^"]+"\\s*/, "");
+    if (field) fieldErrors[field] = message;
+    return message;
+  });
+
+  return { value: null, errors, fieldErrors };
 }

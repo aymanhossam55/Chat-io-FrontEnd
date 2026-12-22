@@ -6,13 +6,13 @@
 
 
 :root[data-theme='light'] {
-  --primary: #006BA6;
-  --secondary: #0C0A3E;
-  --accent: #9ca3af;
-  --neutral: #747474;
-  --base-100: #E6E6E6;
-  --base-200: #F4F7FA;
-  --base-300: #CDD5DD;
+  --primary: #087EBD;
+  --secondary: #172554;
+  --accent: #64748B;
+  --neutral: #64748B;
+  --base-100: #F4F7FB;
+  --base-200: #FFFFFF;
+  --base-300: #DFE7EF;
   --base-content: #172033;
   --info: #19647E;
   --success: #22c55e;
@@ -21,13 +21,13 @@
 }
 
 :root[data-theme='dark'] {
-  --primary: #006BA6;
-  --secondary: #1F1B57;
-  --accent: #6B7280;
-  --neutral: #3D3D3D;
-  --base-100: #1E1E1E;
-  --base-200: #262626;
-  --base-300: #3A3A3A;
+  --primary: #4DA3FF;
+  --secondary: #64748B;
+  --accent: #94A3B8;
+  --neutral: #94A3B8;
+  --base-100: #111827;
+  --base-200: #1A2234;
+  --base-300: #29344A;
   --base-content: #F4F7FB;
   --info: #1E748E;
   --success: #16A34A;
@@ -111,6 +111,27 @@ textarea {
 button,
 a {
   transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled,
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+  transform: none;
+}
+
+.btn:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(0);
+  box-shadow: none;
 }
 
 .btn {

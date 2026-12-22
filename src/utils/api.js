@@ -8,6 +8,8 @@ export class ApiError extends Error {
 }
 
 function resolveApiUrl(path) {
+  if (!import.meta.env.DEV) return path;
+
   const baseUrl = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
   if (!baseUrl || baseUrl === "/api") return path;
 
