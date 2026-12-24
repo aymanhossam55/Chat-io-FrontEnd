@@ -33,6 +33,9 @@ const Login = () => {
         method: "POST",
         body: { email: email.trim(), password }
       });
+      if (!data?.user?._id) {
+        throw new ApiError("Login response did not include a valid user.", 500);
+      }
       dispatch(login(data.user));
       toast.success("Welcome back");
       navigate(siteMap.home.path, { replace: true });

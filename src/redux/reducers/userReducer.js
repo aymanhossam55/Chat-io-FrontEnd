@@ -37,24 +37,16 @@ export const changePassword = createAsyncThunk(
 );
 
 const userSchema = Joi.object({
-  name: Joi.string().required(),
-  username: Joi.string().alphanum().min(3).required(),
-  email: Joi.string()
-    .pattern(/^[a-zA-Z0-9._%+-]+@(gmail\.com|outlook\.com)$/)
-    .required(),
-  avatar: Joi.string()
-    .uri({
-      allowRelative: true // Allow relative URLs
-    })
-    .allow(""), // Allow empty string
-  phone: Joi.string()
-    .pattern(new RegExp(/^01[0125][0-9]{8}$/))
-    .allow(""),
   _id: Joi.string().required(),
-  createdAt: Joi.date().required(),
-  updatedAt: Joi.date().required(),
-  __v: Joi.number()
-});
+  name: Joi.string().allow("").optional(),
+  username: Joi.string().allow("").optional(),
+  email: Joi.string().allow("").optional(),
+  avatar: Joi.string().allow("").optional(),
+  phone: Joi.string().allow("").optional(),
+  createdAt: Joi.any().optional(),
+  updatedAt: Joi.any().optional(),
+  __v: Joi.number().optional()
+}).unknown(true);
 
 let storedUser = null;
 try {
