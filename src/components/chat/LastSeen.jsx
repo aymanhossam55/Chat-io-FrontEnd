@@ -2,8 +2,8 @@ import { Fragment, useState } from "react";
 import LastSeenImg from "../../assets/LastSeenImg.svg";
 
 const LastSeen = () => {
-  const [selectedOption, setSelectedOption] = useState("off"); // Default value
-  const [tempOption, setTempOption] = useState("off"); // Temporary state for the modal
+  const [selectedOption, setSelectedOption] = useState(() => localStorage.getItem("lastSeenVisibility") || "on");
+  const [tempOption, setTempOption] = useState(() => localStorage.getItem("lastSeenVisibility") || "on");
 
   // Open modal function
   const openModal = () => {
@@ -19,6 +19,7 @@ const LastSeen = () => {
   // Apply the choice and update the main state
   const applyChoice = () => {
     setSelectedOption(tempOption); // Update the main state
+    localStorage.setItem("lastSeenVisibility", tempOption);
     document.getElementById("my_modal_1").close();
   };
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import RightSide from "../../components/common/RightSide";
 import {
@@ -9,6 +9,7 @@ import ChatSkelton from "../../components/chat/ChatSkelton";
 import ChatBox from "../../components/chat/ChatBox";
 import AddUserToChat from "../../components/chat/AddUserToChat";
 import socket from "../../utils/Socket";
+import { IoClose, IoSearch } from "react-icons/io5";
 
 const PrivateChat = () => {
   const { userInfo } = useSelector((state) => state.user);
@@ -16,6 +17,8 @@ const PrivateChat = () => {
   const { privateChats, loading } = useSelector((state) => state.chat);
   const [selectedChat, setSelectedChat] = useState();
   const [searchQuery, setSearchQuery] = useState("");
+  const searchModalRef = useRef(null);
+  const [hasSearched, setHasSearched] = useState(false);
 
   useEffect(() => {
     socket.on("chatCreated", () => {
@@ -32,7 +35,27 @@ const PrivateChat = () => {
   }, [privateChats, dispatch, userInfo._id]);
 
   const handleSearch = () => {
-    dispatch(fetchChats(searchQuery));
+    const query = searchQuery.trim();
+    if (!query) {
+      setHasSearched(false);
+      return;
+    }
+    setHasSearched(true);
+  };
+  const filteredChats = hasSearched
+    ? privateChats.filter((chat) =>
+        `${chat.chatName || ""} ${chat.latestMessage?.content || ""}`
+          .toLowerCase()
+          .includes(searchQuery.trim().toLowerCase())
+      )
+    : [];
+  const openSearch = () => {
+    setSearchQuery("");
+    setHasSearched(false);
+    searchModalRef.current?.showModal();
+  };
+  const closeSearch = () => {
+    searchModalRef.current?.close();
   };
 
   const handleBack = () => {
@@ -50,21 +73,90 @@ const PrivateChat = () => {
           <h1 className="text-xl font-bold sm:text-2xl">Messages</h1>
           <AddUserToChat />
         </div>
-        <div className="flex gap-2 mb-4 justify-between">
-          <input
-            type="text"
-            placeholder="Search"
-            className="input input-bordered w-full bg-base-100"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          <button className="btn btn-primary px-4" onClick={handleSearch}>
-            Search
+        <dialog ref={searchModalRef} className="modal">
+          <div className="modal-box max-h-[85dvh] w-[calc(100%-1.5rem)] max-w-lg">
+            <form method="dialog">
+              <button
+                type="submit"
+                className="btn btn-sm btn-circle btn-ghost absolute right-3 top-3"
+                aria-label="Close search"
+              >
+                <IoClose />
+              </button>
+            </form>
+            <h3 className="mb-4 pr-10 text-lg font-bold">Search conversations</h3>
+            <form
+              className="mb-4 flex gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                handleSearch();
+              }}
+            >
+              <label className="w-full">
+                <span className="sr-only">Search conversations</span>
+                <input
+                  autoFocus
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Name or username"
+                  className="input input-bordered w-full"
+                />
+              </label>
+              <button type="submit" className="btn btn-primary">
+                <IoSearch />
+              </button>
+            </form>
+            {!hasSearched ? (
+              <p className="py-8 text-center text-sm text-muted">Enter a name to search.</p>
+            ) : filteredChats.length === 0 ? (
+              <p className="py-8 text-center text-sm text-muted">No conversations found.</p>
+            ) : (
+              <ul className="max-h-[55dvh] overflow-y-auto">
+                {filteredChats.map((chat) => (
+                  <li key={chat._id}>
+                    <button
+                      type="button"
+                      className="chat-list-item flex w-full items-center gap-3 rounded-xl p-3 text-left"
+                      onClick={() => {
+                        setSelectedChat(chat);
+                        closeSearch();
+                      }}
+                    >
+                      <img
+                        src={chat.img}
+                        alt=""
+                        className="h-12 w-12 rounded-full object-cover"
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold capitalize">{chat.chatName}</span>
+                        <span className="block truncate text-sm text-muted">
+                          {chat?.latestMessage?.content || "No messages yet"}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <form method="dialog" className="modal-backdrop">
+            <button>Close</button>
+          </form>
+        </dialog>
+        <div className="mb-4">
+          <button
+            type="button"
+            className="btn btn-outline w-full justify-start gap-2 border-base-300 bg-base-200 text-base-content/70"
+            onClick={openSearch}
+          >
+            <IoSearch fontSize={18} />
+            Search conversations
           </button>
         </div>
 
         {
-          <ul className="h-[calc(100dvh-10rem)] overflow-y-auto pr-1 pb-24 md:pb-6">
+          <ul className="h-[calc(100dvh-14rem-env(safe-area-inset-bottom))] overflow-y-auto pr-1 pb-4 md:h-[calc(100dvh-9.5rem)] md:pb-6">
             {loading ? (
               <ChatSkelton />
             ) : privateChats.length === 0 ? (

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { IoClose } from "react-icons/io5";
+import { IoClose, IoSearch } from "react-icons/io5";
 import { toast } from "react-toastify";
 import defaultAvatar from "../../assets/defaultProfile.jpg";
 import { useDispatch, useSelector } from "react-redux";
@@ -13,6 +13,8 @@ const AddUserToChat = () => {
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
   const [isFormSubmitted, setIsFormSubmitted] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState("");
   const dispatch = useDispatch();
 
   const handleOnUserSelect = async (user) => {
@@ -32,21 +34,29 @@ const AddUserToChat = () => {
 
   const handleOnSubmit = async (e) => {
     e.preventDefault();
+    const query = search.trim();
+    if (!query) {
+      setSearchError("Enter a username, email, or phone number");
+      setUsers([]);
+      setIsFormSubmitted(false);
+      return;
+    }
+    setSearchError("");
+    setIsSearching(true);
     setIsFormSubmitted(true);
     try {
-      // fetch the users from the server
-      const data = await apiRequest(`/api/user/?search=${encodeURIComponent(search)}`);
+      const data = await apiRequest(`/api/user/?search=${encodeURIComponent(query)}`);
       setUsers(data);
     } catch (error) {
       toast.error(error.message);
+    } finally {
+      setIsSearching(false);
     }
   };
 
   const onSearchChange = (e) => {
     setSearch(e.target.value);
-    if (e.key === "Enter") {
-      handleOnSubmit(e);
-    }
+    setSearchError("");
   };
 
   const handleResearch = () => {
@@ -89,24 +99,25 @@ const AddUserToChat = () => {
                   </button>
                 </p>
               ) : (
-                <ul className="flex p-4 justify-around flex-wrap">
+                <ul className="max-h-[55dvh] overflow-y-auto p-2">
                   {users.map((user) => (
                     <li
                       onClick={() => {
                         handleOnUserSelect(user);
                       }}
                       key={user._id}
-                      className="cursor-pointer flex flex-col justify-center items-center rounded-lg"
+                      className="chat-list-item mb-2 flex cursor-pointer items-center gap-3 rounded-xl p-3"
                     >
                       <img
                         height={0}
                         width={0}
-                        className="my-3 rounded-full w-20 h-20 object-cover"
+                        className="h-12 w-12 shrink-0 rounded-full object-cover"
                         src={user.avatar || defaultAvatar}
                         alt=""
                       />
-                      <span className="capitalize text-center">
-                        {user.username}
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold capitalize">{user.name || user.username}</span>
+                        <span className="block truncate text-sm text-muted">@{user.username}</span>
                       </span>
                     </li>
                   ))}
@@ -127,13 +138,19 @@ const AddUserToChat = () => {
                 <input
                   value={search}
                   onChange={onSearchChange}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") handleOnSubmit(event);
+                  }}
                   type="text"
                   placeholder="Search user"
+                  disabled={isSearching}
                   className="input input-bordered w-full mt-2 mb-4"
                 />
+                {searchError && <span className="mb-2 block text-sm text-error">{searchError}</span>}
               </label>
-              <button className="btn btn-primary capitalize w-full">
-                search
+              <button type="submit" className="btn btn-primary gap-2 capitalize w-full" disabled={isSearching}>
+                <IoSearch />
+                {isSearching ? "Searching..." : "Search"}
               </button>
             </form>
           )}

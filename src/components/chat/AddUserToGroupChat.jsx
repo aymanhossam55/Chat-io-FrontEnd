@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { IoClose } from "react-icons/io5";
+import { IoClose, IoSearch } from "react-icons/io5";
 import { toast } from "react-toastify";
 import defaultAvatar from "../../assets/defaultProfile.jpg";
 import { useDispatch, useSelector } from "react-redux";
@@ -30,10 +30,16 @@ const AddUserToGroupChat = () => {
 
   const handleOnSearchSubmit = async (e) => {
     e.preventDefault();
+    const query = search.trim();
+    if (!query) {
+      setSearchStatus("no-search");
+      setUsers([]);
+      toast.error("Enter a username, email, or phone number");
+      return;
+    }
     setSearchLoading(true);
     try {
-      // fetch the users from the server
-      const data = await apiRequest(`/api/user/?search=${encodeURIComponent(search)}`);
+      const data = await apiRequest(`/api/user/?search=${encodeURIComponent(query)}`);
 
       setUsers(
         data.filter((user) => {
@@ -43,17 +49,16 @@ const AddUserToGroupChat = () => {
       );
 
       setSearchStatus(data.length === 0 ? "not-found" : "found");
-      setSearchLoading(false);
     } catch (error) {
       toast.error(error.message);
+      setSearchStatus("no-search");
+    } finally {
+      setSearchLoading(false);
     }
   };
 
   const onSearchChange = (e) => {
     setSearch(e.target.value);
-    if (e.key === "Enter") {
-      handleOnSearchSubmit(e);
-    }
   };
 
   const handleResearch = () => {
@@ -140,19 +145,24 @@ const AddUserToGroupChat = () => {
               <input
                 value={search}
                 onChange={onSearchChange}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") handleOnSearchSubmit(event);
+                }}
                 type="text"
                 placeholder="Search user"
+                disabled={searchLoading}
                 className="input input-bordered w-full mt-2 mb-4"
               />
             </label>
-            <button className="btn btn-primary capitalize w-full">
-              search
+            <button type="submit" className="btn btn-primary gap-2 capitalize w-full" disabled={searchLoading}>
+              <IoSearch />
+              {searchLoading ? "Searching..." : "Search"}
             </button>
           </form>
 
           {groupUsers.length > 0 && (
             <>
-              <ul className="flex p-4 justify-around flex-wrap">
+              <ul className="max-h-[55dvh] overflow-y-auto p-2">
                 {groupUsers.map((user) => (
                   <li key={user._id} className="relative rounded-lg">
                     <div className="absolute top-3 right-0 z-10">
@@ -228,17 +238,18 @@ const AddUserToGroupChat = () => {
                         handleOnUserSelect(user);
                       }}
                       key={user._id}
-                      className="cursor-pointer flex flex-col justify-center items-center rounded-lg"
+                      className="chat-list-item mb-2 flex cursor-pointer items-center gap-3 rounded-xl p-3"
                     >
                       <img
                         height={0}
                         width={0}
-                        className="my-3 rounded-full w-20 h-20 object-cover"
+                        className="h-12 w-12 shrink-0 rounded-full object-cover"
                         src={user.avatar || defaultAvatar}
                         alt=""
                       />
-                      <span className="capitalize text-center">
-                        {user.username}
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold capitalize">{user.name || user.username}</span>
+                        <span className="block truncate text-sm text-muted">@{user.username}</span>
                       </span>
                     </li>
                   ))}

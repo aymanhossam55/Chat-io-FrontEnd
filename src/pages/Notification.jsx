@@ -18,7 +18,7 @@ const Notification = () => {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row bg-base-100 h-[100dvh] pb-16 lg:pb-0">
+    <div className="flex flex-col lg:flex-row bg-base-100 h-[calc(100dvh-4.25rem-env(safe-area-inset-bottom))] pb-0 lg:h-[100dvh] lg:pb-0">
       {/* Notification Section */}
       <div className="w-full lg:w-1/2 p-4 sm:p-6 lg:p-8 overflow-y-auto">
         <h2 className="text-2xl font-bold mb-6 text-base-content">

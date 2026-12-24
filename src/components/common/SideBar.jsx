@@ -2,7 +2,6 @@ import PropTypes from "prop-types";
 import { TiMessageTyping } from "react-icons/ti";
 import { Link, useLocation } from "react-router-dom";
 import Logo from "./Logo";
-import { IoArrowRedoCircleOutline } from "react-icons/io5";
 import { FaBell } from "react-icons/fa";
 import { LuUser2 } from "react-icons/lu";
 import { HiOutlineUserGroup } from "react-icons/hi";
@@ -43,20 +42,15 @@ export default function SideBar({ children }) {
   return (
     <div className="drawer lg:drawer-open">
       <input id="my-drawer-2" type="checkbox" className="drawer-toggle" />
-      <div className="drawer-content grid pb-16 lg:pb-0">
-        <label
-          htmlFor="my-drawer-2"
-          className="drawer-button lg:hidden max-w-max p-3"
-        >
-          <IoArrowRedoCircleOutline fontSize={24} />
-        </label>
+      <div className="drawer-content grid lg:pb-0">
         {children}
-        <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-base-300 bg-base-100 pb-[calc(.5rem+env(safe-area-inset-bottom))] px-2 pt-2 text-base-content lg:hidden">
+        <nav className="fixed bottom-0 left-0 right-0 z-30 grid h-[calc(4.25rem+env(safe-area-inset-bottom))] grid-cols-6 border-t border-base-300 bg-base-100 pb-[env(safe-area-inset-bottom)] px-1 pt-1.5 text-base-content lg:hidden">
           {[
             [siteMap.chats.path, <TiMessageTyping key="chats" />, "Chats"],
             [siteMap.groups.path, <HiOutlineUserGroup key="groups" />, "Groups"],
             [siteMap.notifications.path, <FaBell key="notifications" />, "Alerts"],
             [siteMap.userInfo.path, <LuUser2 key="profile" />, "Profile"],
+            [siteMap.FAQs.path, <FaQuestionCircle key="faqs" />, "FAQs"],
             [siteMap.settings.path, <GoGear key="settings" />, "Settings"]
           ].map(([path, icon, label]) => (
             <Link

@@ -21,6 +21,25 @@ const ChatBox = ({ selectedChat, handleBack }) => {
   const messagesRef = useRef();
   const typingTimeoutRef = useRef(null);  
   const dispatch = useDispatch();
+  const otherUser = selectedChat.usersRef?.find(
+    (user) => String(user._id) !== String(userInfo._id)
+  );
+  const lastSeenVisibility =
+    localStorage.getItem("lastSeenVisibility") || "on";
+  const presenceLabel = otherUser
+    ? lastSeenVisibility === "off"
+      ? "Conversation"
+      : otherUser.isOnline
+        ? "Online"
+        : otherUser.lastSeen
+          ? `Last seen ${new Date(otherUser.lastSeen).toLocaleString([], {
+              dateStyle: "short",
+              timeStyle: "short"
+            })}`
+          : "Conversation"
+    : selectedChat.usersRef
+      ? "Group conversation"
+      : "Conversation";
 
   useEffect(() => {
     if (messagesRef.current) {
@@ -117,7 +136,7 @@ const ChatBox = ({ selectedChat, handleBack }) => {
   }, [dispatch]);
 
   return (
-    <div className="relative flex flex-col h-[100dvh] lg:h-[100dvh]">
+    <div className="relative flex h-[calc(100dvh-4.25rem-env(safe-area-inset-bottom))] flex-col overflow-hidden md:h-[100dvh] lg:h-[100dvh]">
   <div className="flex h-16 shrink-0 justify-between items-center border-b border-base-300 bg-base-100 px-3 sm:px-5">
     <div className="flex items-center gap-4">
       <div className="relative">
@@ -129,7 +148,7 @@ const ChatBox = ({ selectedChat, handleBack }) => {
       </div>
       <div className="min-w-0">
         <p className="truncate text-base font-bold sm:text-lg">{chatName}</p>
-        <p className="text-xs text-base-content/60">Active conversation</p>
+        <p className="text-xs text-base-content/60">{presenceLabel}</p>
       </div>
     </div>
     <button
@@ -172,7 +191,7 @@ const ChatBox = ({ selectedChat, handleBack }) => {
   <form
     onSubmit={sendMessage}
     method="post"
-    className="flex shrink-0 items-center gap-2 border-t border-base-300 bg-base-100 p-2.5 pb-[calc(.625rem+env(safe-area-inset-bottom))] sm:gap-3 sm:p-4"
+    className="flex shrink-0 items-center gap-2 border-t border-base-300 bg-base-100 p-2.5 sm:gap-3 sm:p-4"
   >
     <input
       type="text"
